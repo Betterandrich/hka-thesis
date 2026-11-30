@@ -1,9 +1,17 @@
 \chapter{Prototypische Umsetzung}
 \label{Implementierung}
+% NEU (30.11.): Farbige Hervorhebung der im Text besprochenen Stellen in den Listings.
+% Steht bewusst hier und nicht nur in Thesis.tex, damit das Kapitel unabhängig von der Präambel funktioniert.
+% Aufruf im Listing: (*@\codeA{...}@*) bzw. (*@\codeB{...}@*); im Inhalt Sonderzeichen maskieren (\_ \{ \} \&).
+\providecolor{codeHlA}{RGB}{0,90,160}   % erste Hervorhebung (blau)
+\providecolor{codeHlB}{RGB}{200,90,0}   % zweite Hervorhebung (orange)
+\providecommand{\codeA}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{codeHlA!12}{\textcolor{codeHlA}{#1}}}}
+\providecommand{\codeB}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{codeHlB!14}{\textcolor{codeHlB}{#1}}}}
+\lstset{escapeinside={(*@}{@*)}}
 % NEU (24.11.): Kapitel nach der Gliederung vom 24.11. ausgeschrieben. Quellenkürzel in Kommentaren: [Code] = ZIP vom 16.11. (Datei, Zeile), [Ü] = Übergabe 24.09., [AR] = Architektur-Review 06./20.10., [PS] = Prototyp-Stände, [CR] = Code-Reviews 06./12.11., [Perf] = Leistungsanalyse 05.11. (docs/perf/2026-11-05_agent_performance.md im ZIP)
 % Stellen mit "% PRÜFEN" stützen sich nicht auf den Code, sondern auf Notizen zu [Ü], [AR], [PS] oder [CR] und sind vor der Abgabe gegen diese Unterlagen zu prüfen.
 
-Aufbauend auf dem Zielentwurf aus Kapitel~\ref{Ansatz} beschreibt dieses Kapitel die prototypische Umsetzung. Dargelegt werden nur die technischen Details, die zum Nachvollziehen der Evaluation in Kapitel~\ref{Evaluation} und zum Nachbau des Verfahrens erforderlich sind. Abschnitt~\ref{sec:impl-gesamtkontext} ordnet den Prototyp in den Zielentwurf ein und zeichnet seine Entwicklung nach, Abschnitt~\ref{sec:impl-umgebung} nennt die Randbedingungen. Die Abschnitte~\ref{sec:impl-architektur} und \ref{sec:impl-schritte} weisen je Verarbeitungsschritt aus, wie die Teile des Zielentwurfs umgesetzt sind. Abschnitt~\ref{sec:impl-ui} beschreibt die Oberfläche aus Sicht der Testenden. Abschnitt~\ref{sec:impl-abgleich} gleicht den Stand mit den Anforderungen ab und benennt die bekannten Mängel. %EVTL den letzten Satz wieder rausnehmen.
+Aufbauend auf dem Zielentwurf aus Kapitel~\ref{Ansatz} beschreibt dieses Kapitel die prototypische Umsetzung. Dargelegt werden nur die technischen Details, die zum Nachvollziehen der Evaluation in Kapitel~\ref{Evaluation} und zum Nachbau des Verfahrens erforderlich sind. Abschnitt~\ref{sec:impl-gesamtkontext} ordnet den Prototyp in den Zielentwurf ein und zeichnet seine Entwicklung nach, Abschnitt~\ref{sec:impl-umgebung} nennt die Randbedingungen. Die Abschnitte~\ref{sec:impl-architektur} und \ref{sec:impl-schritte} weisen je Verarbeitungsschritt aus, wie die Teile des Zielentwurfs umgesetzt sind. Abschnitt~\ref{sec:impl-ui} beschreibt die Oberfläche aus Sicht der Testenden. Abschnitt~\ref{sec:impl-abgleich} gleicht den Stand mit den Anforderungen ab und benennt die bekannten Mängel. Abschnitt~\ref{sec:impl-weiterentwicklung} beschreibt die Weiterentwicklung nach der Bereitstellung, die nicht Teil des Prüfstands ist. % NEU (30.11.) %EVTL den letzten Satz wieder rausnehmen.
 
 Die Quelltextauszüge stammen aus dem am 16.11.2026 bereitgestellten Stand, welcher auch für die Evaluation benutzt wurde. Ihre Zeilennummern entsprechen den Originaldateien. Entfernt wurde lediglich die gemeinsame Einrückung, während die im Quelltext ohne Umlaute geschriebenen Kommentare unverändert bleiben.
 
@@ -44,6 +52,7 @@ Der bereitgestellte Stand ist aus acht Entwicklungsständen hervorgegangen, auf 
 	\item \textbf{Modell und Quelltext (Oktober):} Das Sprachmodell wird gewechselt, Werkzeuge für Programme, Funktionsbausteine und Pakete ergänzen den Werkzeugserver. % [AR 20.10.]; code_tools.py datiert 20.10.2026 -- PRÜFEN: Datum des Modellwechsels
 	\item \textbf{Leistung und Betrieb (November):} Eine Leistungsanalyse verkürzt die Laufzeiten, Code-Reviews bereinigen den Stand und am 16.11.2026 wird der Prototyp auf der BTP bereitgestellt. % [Perf 05.11.], [CR 06./12.11.]
 \end{enumerate}
+Nach der Bereitstellung folgte ein neunter Stand, der nicht Teil des Prüfstands der Nutzerstudie ist (Abschnitt~\ref{sec:impl-weiterentwicklung}). % NEU (30.11.)
 
 \section{Randbedingungen}
 \label{sec:impl-umgebung}
@@ -91,13 +100,13 @@ Listing~\ref{lst:agent} zeigt den Aufbau des Agenten. Die Werkzeuge werden einma
 
 \begin{lstlisting}[float=htbp, firstnumber=157, caption={Übergabe der Werkzeuge an den Agenten (\texttt{core/session.py}, Z.~157--173)}, label=lst:agent]
     by_name = {t.name: t for t in tools}
-    if "server_info" in by_name and tracing.SERVER_INFO is None:
+    if (*@\codeA{ server\_info}@*) in by_name and tracing.SERVER_INFO is None:
         try:
             raw = await by_name["server_info"].ainvoke({})
             tracing.SERVER_INFO = json.loads(extract_text(raw) if not isinstance(raw, str) else raw)
         except Exception as e:                          # noqa: BLE001
             tracing.SERVER_INFO = {"error": f"{type(e).__name__}: {e}"}
-    self._tools = [t for t in tools if t.name not in _INTERNAL_TOOLS]
+    (*@\codeA{self.\_tools = [t for t in tools if t.name not in \_INTERNAL\_TOOLS]}@*)
     return self._tools
 
 @staticmethod
@@ -106,7 +115,7 @@ def _create_agent(tools):
         from langchain.agents import create_agent           # LangChain 1.x
     except ImportError:                                     # Fallback aelterer Pfad
         from langgraph.prebuilt import create_react_agent as create_agent
-    return create_agent(get_llm(), tools)
+    return (*@\codeB{create\_agent(get\_llm(), tools)}@*)
 \end{lstlisting}
 
 \textbf{Modellzugang}
@@ -114,17 +123,17 @@ def _create_agent(tools):
 Der Zugriff auf das Sprachmodell ist in der Funktion \code{get_llm} gekapselt, über die jede andere Stelle des Orchestrators das Modell erhält (Listing~\ref{lst:llm}). Sie kennt zwei Anbindungen. Beim Proxy-Zugang des Generative AI Hub benötigt jedes Modell ein eigenes Deployment, während der Orchestration-Dienst alle Modelle über ein Deployment bereitstellt und sie allein über den Namen auswählt. Modell und Anbindung werden über Umgebungsvariablen gewählt (NFA2).
 
 \begin{lstlisting}[float=htbp, firstnumber=15, caption={Kapselung des Modellzugriffs (\texttt{core/llm.py}, Z.~15--33)}, label=lst:llm]
-def get_llm():
+def (*@\codeA{get\_llm}@*)():
     """Lazy-Singleton: erst beim ersten Aufruf verbinden (Start bleibt schnell).
     LLM_BACKEND=proxy (init_llm) oder orchestration (core/llm_orchestration.py)."""
     global _LLM
     if _LLM is None:
-        if config.LLM_BACKEND == "orchestration":
+        if (*@\codeB{config.LLM\_BACKEND == "orchestration"}@*):
             from core.llm_orchestration import ChatOrchestration
             _LLM = ChatOrchestration(model_name=config.LLM_MODEL,
                                      model_params=config.LLM_PARAMS,
                                      deployment_id=config.ORCH_DEPLOYMENT_ID)
-        elif config.LLM_BACKEND == "proxy":
+        elif (*@\codeB{config.LLM\_BACKEND == "proxy"}@*):
             from gen_ai_hub.proxy import get_proxy_client
             from gen_ai_hub.proxy.langchain import init_llm
             _LLM = init_llm(config.LLM_MODEL,
@@ -200,11 +209,11 @@ keep, drop = [], {"nicht_transp": 0, "contflag": 0, "fehlt_in_dd02l": 0}
 for n in names:
     r = meta.get(n)
     if r is None:
-        drop["fehlt_in_dd02l"] += 1
-    elif r.get("TABCLASS") != "TRANSP":
-        drop["nicht_transp"] += 1
-    elif r.get("CONTFLAG") not in ("C", "G"):
-        drop["contflag"] += 1
+        (*@\codeB{drop["fehlt\_in\_dd02l"] += 1}@*)
+    elif (*@\codeA{r.get("TABCLASS") != "TRANSP"}@*):
+        (*@\codeB{drop["nicht\_transp"] += 1}@*)
+    elif (*@\codeA{r.get("CONTFLAG") not in ("C", "G")}@*):
+        (*@\codeB{drop["contflag"] += 1}@*)
     else:
         keep.append(n)
 \end{lstlisting}
@@ -222,9 +231,9 @@ for f in meta["fields"]:
     # Embed-Text = nur Semantik. Die F1-Doku haengt hinten an: sie bringt
     # Fachvokabular ein, das im Feldnamen und Kurztext fehlt.
     doku_text = docu.get(de, "")
-    text = f"{meta['table']}.{f['field']} ({typ}{keytag}) — {desc} | Tabelle: {short}"
+    text = f"(*@\codeA{\{meta['table']\}.\{f['field']\}}@*) (*@\codeA{(\{typ\}\{keytag\})}@*) — (*@\codeA{\{desc\}}@*) | Tabelle: (*@\codeA{\{short\}}@*)"
     if doku_text:
-        text += f" | Doku: {doku_text}"
+        (*@\codeB{text += f" | Doku: \{doku\_text\}"}@*)
 \end{lstlisting}
 
 \textbf{Suchindex und semantische Suche}
@@ -238,8 +247,8 @@ def search_schema(query: str, top_k: int = 10) -> list[dict]:
     """Semantische Suche über den Schema-Korpus: findet die zu einer natürlichsprachlichen
     Anfrage bedeutungsähnlichsten Tabellen/Felder. Liefert je Treffer id, Tabelle, Feld,
     beschreibenden Text (gekuerzt), Ähnlichkeits-Score und das Standard/Z-Datenelement-Flag.
-    Retrieval-Kandidaten – KEINE Bestätigung, dass ein Feld existiert (das prüft query_table)."""
-    return [{**h, "text": (h.get("text") or "")[:400]} for h in _search_schema(query, top_k)]
+    Retrieval-Kandidaten – (*@\codeA{KEINE Best\"atigung, dass ein Feld existiert}@*) (das prüft query_table)."""
+    return [{**h, "text": (h.get("text") or "")(*@\codeB{[:400]}@*)} for h in _search_schema(query, top_k)]
 \end{lstlisting}
 
 \textbf{Einstieg über den IMG und Begriffszuordnung}
@@ -278,7 +287,7 @@ Listing~\ref{lst:codetexts} zeigt die Übersetzung der Schlüssel (Zeilen~298 bi
 
 \begin{lstlisting}[float=htbp, firstnumber=289, caption={Übersetzung der Schlüssel auf die Felder der Texttabelle (\texttt{mcp\_server/ddic\_relations.py}, Z.~289--307)}, label=lst:codetexts]
 tt = tts[0]
-kmap = self.text_key_map(base, tt)
+(*@\codeA{kmap = self.text\_key\_map(base, tt)}@*)
 path.append({"step": "Texttabelle", "from": base, "to": tt,
              "join": " AND ".join(f"{base}.{b} = {tt}.{t}" for b, t in kmap.items()
                                   if b != "MANDT")})
@@ -287,7 +296,7 @@ path.append({"step": "Texttabelle", "from": base, "to": tt,
 lang, text_fields = self._text_fields(tt)
 where = []
 for bfield, val in base_keys.items():
-    tfield = kmap.get(bfield)
+    (*@\codeA{tfield = kmap.get(bfield)}@*)
     if not tfield or tfield == "MANDT":
         continue
     if isinstance(val, (list, tuple, set)):
@@ -313,20 +322,20 @@ def _ranked(pairs):
 
 if code_texts:
     st = sorted(((similarity(term, t), c) for c, t in code_texts.items()), reverse=True)
-    if st and st[0][0] >= min_score and (len(st) < 2 or st[0][0] - st[1][0] >= min_margin):
+    if st and st[0][0] >= (*@\codeA{min\_score}@*) and (len(st) < 2 or st[0][0] - st[1][0] >= (*@\codeA{min\_margin}@*)):
         best = st[0][1]
-        return {"best": best, "confidence": round(st[0][0], 3), "method": "text",
+        return {"best": best, "confidence": round(st[0][0], 3), "method": (*@\codeB{"text"}@*),
                 "note": f"ueber Gruppentext '{code_texts.get(best)}'",
                 "ranked": _ranked(st)}
 
 sl = sorted(((similarity(term, c), c) for c in cands), reverse=True)
-if sl and sl[0][0] >= min_score and (len(sl) < 2 or sl[0][0] - sl[1][0] >= min_margin):
-    return {"best": sl[0][1], "confidence": round(sl[0][0], 3), "method": "lexical",
+if sl and sl[0][0] >= (*@\codeA{min\_score}@*) and (len(sl) < 2 or sl[0][0] - sl[1][0] >= (*@\codeA{min\_margin}@*)):
+    return {"best": sl[0][1], "confidence": round(sl[0][0], 3), "method": (*@\codeB{"lexical"}@*),
             "note": "lexikalische Interpretation (kein Gruppentext im DDIC)",
             "ranked": _ranked(sl)}
 
 return {"best": None, "confidence": round(sl[0][0], 3) if sl else 0.0,
-        "method": "abstain",
+        "method": (*@\codeB{"abstain"}@*),
         "note": "nicht eindeutig bestimmbar -- bitte Regelgruppe/Code bestaetigen",
         "ranked": _ranked(sl)}
 \end{lstlisting}
@@ -371,15 +380,15 @@ Fehlt ein solcher Aufruf, erhält der Agent einmalig die Nachforderung (Listing~
 # Beleg-Gate (Stufe 0): Eine Antwort ohne einen einzigen gelesenen Wert oder
 # Quelltext ist nur eine Vermutung ueber das System. Der Agent bekommt EINE
 # Nachforderung, das Vorgehen fortzusetzen (abschaltbar mit BELEG_GATE=0).
-if _BELEG_GATE and not (self._tools_used(msgs[start + 1:]) & _EVIDENCE_TOOLS):
+if _BELEG_GATE and (*@\codeA{not (self.\_tools\_used(msgs[start + 1:]) \& \_EVIDENCE\_TOOLS)}@*):
     gate_log.append("[GATE] Antwort ohne gelesene Werte/Quelltext -> Nachforderung")
-    out2, steps2 = await self._invoke(agent, list(msgs) + [{"role": "user", "content": prompts.GATE_MSG}],
+    out2, steps2 = await self._invoke(agent, list(msgs) + [{"role": "user", "content": (*@\codeA{prompts.GATE\_MSG}@*)}],
                                       route, callbacks=callbacks)
     total_steps += steps2
     if out2 is not None:
         msgs = out2["messages"]
     else:
-        gate_log.append("[GATE] Schrittgrenze in der Nachforderung erreicht")
+        gate_log.append("[GATE] (*@\codeB{Schrittgrenze in der Nachforderung erreicht}@*)")
 \end{lstlisting}
 
 Die in Abschnitt~\ref{subsec:ta-absichern} offen gelassene Frage ist damit implizit entschieden. Nach der Nachforderung wird die Antwort ausgegeben, ohne erneut zu prüfen, ob nun gelesen wurde. Erreicht der Agent dabei die Obergrenze, wird sogar die ursprüngliche Antwort ausgegeben (Zeile~269). 
@@ -474,3 +483,120 @@ Erschließen, Lesen und Auflösen sind damit wie im Entwurf umgesetzt, wobei die
 \end{itemize}
 
 Für die Evaluation präzisiert dies die Bedingungen aus Tabelle~\ref{tab:bedingungen}. Bedingung~C entspricht dem bereitgestellten Stand mit Vorstufe und Belegabfragen, Bedingung~B entsteht durch Abschalten der Vorstufe. Die Differenz beider Bedingungen misst damit den Beitrag der Nachforderung und nicht den einer Prüfung im Code. % BELEG_GATE=0/1 (core/session.py Z. 38); Bedingungen A und D sind im Testläufer nicht als Modus vorhanden -- PRÜFEN vor der Durchführung (Kap. 5.1.2)
+
+% NEU (30.11.2026): Weiterentwicklung nach der Bereitstellung (Stand 9). Grundlagen: docs/perf/2026-11-26_argos_steps_1_to_3_complete.md,
+% docs/plans/2026-11-26_umsetzungsplan_vollstaendigkeit.md, docs/perf/2026-11-30_search_performance_and_completeness_updates.md (Git 40777ad);
+% Kennzahlen aus results.json der Batches argos_before, argos_step3 (26.11.) und perf_search_after (30.11.) nachgerechnet
+\section{Weiterentwicklung nach der Bereitstellung}
+\label{sec:impl-weiterentwicklung}
+
+Der am 16.11.2026 bereitgestellte Stand bleibt für die Dauer der Nutzerstudie unverändert und bildet deren Prüfstand (Abschnitt~\ref{sec:eval-durchfuehrung}). Parallel dazu wurde der Prototyp in zwei Schritten weiterentwickelt. Sie setzen an den bekannten Mängeln aus Abschnitt~\ref{sec:impl-abgleich} sowie an Befunden aus wiederholten Testläufen an. Dieser Abschnitt beschreibt beide Schritte und ihre gemessene Wirkung. Da die Änderungen nicht Teil des Prüfstands sind, beziehen sich die Bewertungen der Nutzerstudie nicht auf sie.
+
+\subsection{Messbarkeit und erste Anpassungen}
+\label{subsec:impl-wb-erste}
+
+Grundlage beider Schritte ist eine Messreihe aus fünf Anfragen des Testbogens, die je dreimal ausgeführt werden (Abschnitt~\ref{subsec:impl-wirkung}). Im ersten Schritt vom 26.11.2026 wurden zunächst die Nutzungsangaben des Orchestration-Dienstes vollständig ausgewertet. Sie weisen seither aus, welcher Teil der Eingabetokens aus einem Zwischenspeicher des Modellanbieters bedient wurde und wie viele Ausgabetokens auf interne Überlegungen des Modells entfallen (Abschnitt~\ref{subsec:eval-effizienz}). Die erste Messung zeigte, dass 86,1\,\% der Eingabetokens bereits zwischengespeichert waren und 69,2\,\% der Ausgabetokens auf diese Überlegungen entfielen. Daraufhin wurde der Denkaufwand des Modells auf die Stufe \glqq niedrig\grqq{} begrenzt. In den folgenden Messungen fielen keine Ausgabetokens für interne Überlegungen mehr an. Weitere Anpassungen dieses Schritts betreffen die Mängel des Prüfstands:
+\begin{itemize}
+	\item Der fehlende Import in \code{ddic_relations.py} wurde ergänzt, sodass \code{explain_relations} wieder ein Ergebnis liefert.
+	\item \code{read_table_contents} steht dem Sprachmodell nicht mehr zur Verfügung, da es keine Belegabfrage liefert. Die Quelltextwerkzeuge begrenzen ihre Ausgabe und erlauben das Lesen ausgewählter Zeilenbereiche.
+	\item Kann ein Erweiterungsinclude nicht gelesen werden, meldet das Werkzeug dies ausdrücklich und weist darauf hin, dass weitere Leseversuche über andere Tabellen nicht zum Quelltext führen. Zuvor hatte der Agent in solchen Fällen 20 bis 30 Schritte mit erfolglosen Leseversuchen verbracht.
+	\item Weitere Werkzeuge geben verdichtete Ergebnisse aus. Einbettungen von Anfragen und häufig gelesene Metadaten hält der Werkzeugserver im Speicher.
+\end{itemize}
+Am selben Tag zeigte die Messreihe, dass der Agent die Erweiterungen zur SAP Fiori My Inbox nur dann vollständig fand, wenn er zufällig ein passendes Suchmuster wählte. Hinzu kamen deshalb zwei Werkzeuge, die im Werkzeugkatalog der Tabelle~\ref{tab:werkzeuge} nicht enthalten sind. \code{list_enhancements} liest die Erweiterungs- und BAdI-Implementierungen zu einem Objekt oder Namensraum aus den Tabellen des Erweiterungsframeworks. \code{find_customer_usages} ermittelt über den Verwendungsnachweis des Systems, welche kundeneigenen Objekte ein Objekt verwenden. % PRÜFEN: Umfang der Maßnahmen M0--M6 (docs/plans/2026-11-26_umsetzungsplan_vollstaendigkeit.md) gegen den Code abgleichen
+
+\subsection{Ausgangsbefund des zweiten Schritts}
+\label{subsec:impl-befund}
+
+Den zweiten Schritt begründen die Aufzeichnungen von 31 Läufen. Davon stammen 25 aus der Messreihe vom 26.11.2026 und sechs aus Dialogen, die am 27.11.2026 über die Oberfläche geführt wurden. Die Auswertung ergab fünf Ursachen, die zugleich lange Laufzeiten, einen hohen Tokenverbrauch und unvollständige Antworten erklären:
+\begin{itemize}
+	\item \textbf{Stillschweigend gekürzte Ergebnisse:} \code{search_objects} brach in 25 von 37 Aufrufen an seiner Obergrenze von 20 Treffern ab, ohne dies anzuzeigen. \code{query_table} setzte eine angeforderte Zeilenzahl von 200 ohne Hinweis auf 50 herab und erreichte in 35 von 161 Aufrufen die Zeichengrenze seines Ergebnisses. Eine gekürzte Liste ist für den Agenten in diesen Fällen nicht von einer vollständigen zu unterscheiden. Eine Bestandsaussage kann damit auf einer unvollständigen Grundlage beruhen, ohne dass dies erkennbar ist.
+	\item \textbf{Fehlschlagende Werkzeugaufrufe:} In 33 von 161 Aufrufen von \code{query_table} wies das Zielsystem die Abfrage zurück, da der Agent einen Feldnamen oder eine Feldlänge falsch angenommen hatte. Jeder dieser Fehler erforderte zwei weitere Modellaufrufe, um die Feldliste zu lesen und die Abfrage zu wiederholen. \code{find_customer_usages} scheiterte in 14 von 33 Aufrufen, da Klassennamen mit mehr als 20 Zeichen gegen ein Tabellenfeld der Länge 20 geprüft wurden. Zudem meldete es für ein Paket als Ausgangsobjekt keine Verwendung und kennzeichnete dieses leere Ergebnis als vollständig.
+	\item \textbf{Umfangreiche Werkzeugergebnisse:} Die Ergebnisse von \code{list_enhancements} umfassten im Mittel 10.424 und im Höchstfall 28.332 Zeichen. Die von \code{explain_relations} erreichten im Mittel 8.516 Zeichen. Da jedes Ergebnis im Verlauf verbleibt, vergrößert es die Eingabe aller nachfolgenden Modellaufrufe.
+	\item \textbf{Nacheinander ausgeführte Abfragen:} Werkzeuge, die intern mehrere voneinander unabhängige Abfragen an das Zielsystem richten, führten diese nacheinander aus. \code{find_customer_usages} setzte dabei neun und mehr Abfragen ab und benötigte im Mittel 2,70\,s je Aufruf.
+	\item \textbf{Einzelne Werkzeugaufrufe je Modellaufruf:} Der Agent forderte je Modellaufruf im Mittel nur wenig mehr als einen Werkzeugaufruf an, obwohl viele Aufrufe voneinander unabhängig waren und gemeinsam hätten angefordert werden können. % [PRÜFEN: Doku 30.11. nennt 1,00 bis 1,56 für die 31 Läufe; nachgerechnet für argos_step3: 1,38 (Summe/Summe)]
+\end{itemize}
+
+Die beiden letzten Ursachen wirken nicht in gleichem Maß. Auf das Sprachmodell entfielen 67 bis 81\,\% der Laufzeit, sodass ein eingesparter Modellaufruf die Dauer stärker verringert als eine schnellere Abfrage am Zielsystem. Hinzu kommt, dass der Orchestrator bei jedem Modellaufruf den gesamten bisherigen Verlauf erneut übergibt. Umfasst die Eingabe des ersten Aufrufs $c_0$ Tokens und wächst sie je Aufruf um durchschnittlich $\Delta$ Tokens, so ergibt sich für eine Anfrage mit $n$ Modellaufrufen unter dieser vereinfachenden Annahme die Gesamtzahl der Eingabetokens als
+\begin{equation}
+	E_{\text{ges}} = \sum_{i=1}^{n} \bigl(c_0 + (i-1)\,\Delta\bigr) = n\,c_0 + \Delta\,\frac{n\,(n-1)}{2}.
+	\label{eq:eingabetokens}
+\end{equation}
+Der Verbrauch wächst damit quadratisch mit der Zahl der Modellaufrufe und linear mit dem Umfang der Werkzeugergebnisse, der in $\Delta$ eingeht. Hieraus folgt, dass sich Dauer und Verbrauch vor allem über die Zahl der Modellaufrufe sowie über den Umfang der Werkzeugergebnisse senken lassen. Die Anpassungen setzen deshalb an diesen beiden Größen an. Die Vollständigkeit der Ergebnisse behandeln sie gleichrangig, da eine schnellere, aber unvollständige Antwort dem Ziel der Belegbarkeit widerspräche. Fachliche Regeln führen sie nicht ein, sodass sie mit NFA5 vereinbar sind.
+
+\subsection{Vollständigkeit der Werkzeugergebnisse}
+\label{subsec:impl-vollstaendigkeit}
+
+Die erste Gruppe von Anpassungen stellt sicher, dass ein Werkzeug eine Kürzung stets ausweist. \code{search_objects} gibt seine Treffer nun gemeinsam mit einem Kennzeichen für ein gekürztes Ergebnis zurück. Die Obergrenze liegt im Standard bei 50 und lässt sich auf bis zu 200 Treffer erhöhen. Zusätzlich lässt sich die Suche auf einen Objekttyp oder ein Paket eingrenzen und wird in diesem Fall unmittelbar gegen den Objektkatalog ausgeführt, der die exakte Gesamtzahl der Treffer liefert. \code{query_table} übernimmt die angeforderte Zeilenzahl bis zu einer Grenze von 1.000 Zeilen und unterstützt das seitenweise Lesen. Ist ein Ergebnis gekürzt, gibt das Werkzeug die Position der nächsten Seite zurück. Der Agent kann damit gezielt fortsetzen, anstatt die Abfrage mit veränderten Parametern zu wiederholen. Ergänzend ist eine Abfrage ohne doppelte Zeilen möglich, die für Fragen nach den vorhandenen Ausprägungen eines Feldes genügt.
+
+Weist das Zielsystem eine Abfrage wegen eines ungültigen Feldnamens oder einer ungültigen Feldlänge zurück, gibt \code{query_table} keinen Fehler mehr aus. Es liefert stattdessen die gültigen Felder der Tabelle mit Datentyp, Länge und Schlüsselkennzeichen, die es der zwischengespeicherten Feldliste des Data Dictionary entnimmt. Der Agent kann die Abfrage damit im nächsten Schritt korrigieren, ohne die Feldliste zuvor gesondert anzufordern.
+
+\code{find_customer_usages} wurde in drei Punkten erweitert. Es prüft die Art des Ausgangsobjekts und weist nicht unterstützte Arten als Fehler zurück, anstatt ein leeres Ergebnis als vollständig zu melden. Es akzeptiert zudem Platzhalter sowie Pakete als Ausgangsobjekt, wobei ein Paket einschließlich seiner Unterpakete in die enthaltenen Objekte aufgelöst wird. Schließlich lassen sich auf Wunsch auch Verwendungen in Objekten des SAP-Standards einbeziehen und die Ergebnisse auf ausführbare Programme eingrenzen. \code{list_enhancements} fragt die klassischen BAdI-Implementierungen nur noch für Namen ab, deren Länge das zugehörige Tabellenfeld zulässt. Längere Klassennamen lösen damit keinen Abbruch des gesamten Werkzeugs mehr aus. Findet \code{lookup_term} keine passende Beschreibung eines Datenelements, greift es zusätzlich auf die Kurztexte der transparenten Tabellen zurück. Damit lassen sich auch Tabellen außerhalb des Schemakorpus auffinden.
+
+\subsection{Umfang der Werkzeugergebnisse}
+\label{subsec:impl-umfang}
+
+Die zweite Gruppe von Anpassungen verringert den Umfang der Ergebnisse, ohne deren Inhalt zu verändern. Den größten Anteil hat die Darstellung von Tabellenzeilen. Bisher gab \code{query_table} jede Zeile als eigenes Objekt aus, das die Feldnamen wiederholt. Im neuen Format stehen die Feldnamen einmalig vor den Zeilen, deren Werte in derselben Reihenfolge folgen. Listing~\ref{lst:tabellarisch} stellt beide Formate am Beispiel zweier Zeilen der Tabelle \code{T554S_WEB} gegenüber.
+
+\begin{lstlisting}[float=htbp, language={}, numbers=none, caption={Ergebnis von \texttt{query\_table} als Zeilenobjekte (bisher) und im tabellarischen Format (neu), gekürztes Beispiel}, label=lst:tabellarisch]
+bisher:  [{(*@\codeA{"WEBMO"}@*):"ZAZUBI",(*@\codeA{"SUBTY"}@*):"0100"},
+          {(*@\codeA{"WEBMO"}@*):"ZAZUBI",(*@\codeA{"SUBTY"}@*):"0420"}]
+
+neu:     {"columns":(*@\codeB{["WEBMO","SUBTY"]}@*),
+          "rows":[["ZAZUBI","0100"],["ZAZUBI","0420"]]}
+\end{lstlisting}
+
+Innerhalb derselben Zeichengrenze passen damit etwa zwei- bis dreimal so viele Zeilen in ein Ergebnis. Nach demselben Prinzip gibt \code{describe_table} die Felder als kompakte Listen aus und lässt leere Angaben am Zeilenende weg. Für breite Tabellen lässt sich die Ausgabe zusätzlich auf ausgewählte Felder beschränken. \code{list_enhancements} fasst mehrfach genannte Zielobjekte zusammen und verzichtet auf Verwaltungsangaben wie Autor und Anlagedatum. \code{explain_relations} verzichtet auf Angaben, die an anderer Stelle des Ergebnisses bereits enthalten sind. Zudem begrenzt es die Zahl der ausgegebenen Views und IMG-Aktivitäten. \code{list_package} gruppiert die enthaltenen Objekte nach ihrem Typ und weist die Gesamtzahl sowie eine etwaige Kürzung aus.
+
+Diese Verdichtung steht in einem Spannungsverhältnis zu NFA1. \code{explain_relations} und \code{list_enhancements} geben die zugrunde liegenden Belegabfragen nur noch für die ersten vier Einträge und in gekürzter Form aus. Die Rekonstruktion einer Aussage bleibt über das Protokoll des Laufs möglich, in dem jeder Werkzeugaufruf mit seinen Parametern festgehalten ist. Unmittelbar im Werkzeugergebnis ist sie jedoch nicht mehr für jeden Eintrag gegeben. % PRÜFEN: Kappung der Belegabfragen auf vier Einträge ist im Ergebnis nicht gekennzeichnet (nur Kürzung je Eintrag mit "...")
+
+\subsection{Ausführung und Bündelung der Aufrufe}
+\label{subsec:impl-ausfuehrung}
+
+Die dritte Gruppe von Anpassungen betrifft die Ausführung. Werkzeuge, die intern mehrere voneinander unabhängige und ausschließlich lesende Abfragen an das Zielsystem richten, führen diese nun parallel aus. Dies betrifft \code{describe_table}, \code{lookup_term}, \code{list_enhancements} und \code{find_customer_usages}. Die Zahl der gleichzeitigen Abfragen ist auf vier begrenzt, um das Zielsystem nicht übermäßig zu belasten. Die Verbindung zum Zielsystem und das für die Abfragen erforderliche Sicherheitstoken (CSRF-Token) werden so verwaltet, dass parallele Abfragen sie gemeinsam nutzen können.
+
+Auf der Seite des Orchestrators wurde der Systemprompt um Hinweise zur Bündelung ergänzt. Sie leiten das Modell an, voneinander unabhängige Werkzeugaufrufe in einem Modellaufruf gemeinsam anzufordern, etwa \code{lookup_term} zusammen mit \code{find_img_activity} und \code{search_schema}. Zudem verweisen sie auf das seitenweise Lesen und auf die Rückgabe der gültigen Felder bei fehlerhaften Abfragen. Die Regeln zur Vollständigkeit von Bestandsfragen, die zuvor nur optional zugeschaltet werden konnten, sind nun standardmäßig aktiv. Sie verhindern, dass der Agent eine Aufzählung nach einer ersten, gekürzten Stichprobe beendet.
+
+Sämtliche Anpassungen lassen sich über Umgebungsvariablen einzeln abschalten. Die gesetzten Schalter werden im Protokoll jedes Laufs festgehalten, sodass sich nachvollziehen lässt, unter welcher Konfiguration ein Ergebnis entstanden ist (NFA1). Die Anpassungen zur Vollständigkeit sind zusätzlich durch 16 automatisierte Tests abgesichert, die ohne Verbindung zum Zielsystem ausgeführt werden. % tests/test_completeness.py, 16/16 bestanden laut Doku 30.11.2026
+
+\subsection{Gemessene Wirkung}
+\label{subsec:impl-wirkung}
+
+Die Messreihe besteht aus fünf Anfragen aus vier Bereichen des Testbogens, die jeweils einen anderen Schwerpunkt haben: A1 (Antragsarten für Auszubildende, das durchgängige Beispiel), A3 (Filterung einer Abwesenheitsart über Customizing und Erweiterung), B2 (kundeneigene Anpassung von Kalendereinträgen), C3 (Erweiterungen der SAP Fiori My Inbox) und D1 (Ursache eines Laufzeitfehlers). Jede Anfrage wird dreimal ausgeführt. Jeder Lauf beginnt mit einer neuen Sitzung und einem neu gestarteten Werkzeugserver, dessen Zwischenspeicher leer sind. Die Obergrenze liegt bei 100 Graph-Schritten und die Zeitgrenze bei 300\,s. Je Anfrage prüft der Testläufer automatisch, ob die Antwort die erwarteten Objekte und Werte nennt. Ob die Aussagen über diese Objekte zutreffen, prüft er nicht.
+
+Tabelle~\ref{tab:wb-messreihe} stellt drei Stände gegenüber. Der Ausgangsstand vom 26.11.2026 entspricht dem Prototyp vor dem ersten Schritt. Der Vergleichsstand folgt auf die Anpassungen zu Messbarkeit, Denkaufwand und Verdichtung, jedoch vor den neuen Werkzeugen. Der aktuelle Stand vom 30.11.2026 umfasst beide Schritte. Die Differenz zwischen Vergleichsstand und aktuellem Stand enthält damit die neuen Werkzeuge und den zweiten Schritt gemeinsam. % FESTZULEGEN: Entspricht der Ausgangsstand (Dev @ e655d3e) dem Prüfstand vom 16.11.? Falls ja, liefert er die Aufwandswerte des Prüfstands. Die Messreihe m6_v3_low (26.11., n = 25) liegt nur als Bericht vor und ist nicht aufgenommen.
+
+\begin{table}[htbp]
+\centering
+\caption{Kennzahlen der Messreihe je Stand (je 5 Anfragen $\times$ 3 Läufe)}
+\label{tab:wb-messreihe}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.9cm}rrrr}
+\toprule
+\textbf{Kennzahl} & \textbf{Ausgangs-} & \textbf{Vergleichs-} & \textbf{Aktueller} & \textbf{Änderung} \\
+ & \textbf{stand} & \textbf{stand} & \textbf{Stand} & \textbf{zum Vergl.} \\
+\midrule
+Läufe mit belegter Antwort & 11/15 & 15/15 & 15/15 & -- \\
+Dauer je Lauf, Median (s) & 65,6 & 39,2 & 28,1 & $-28{,}3$\,\% \\
+Dauer je Lauf, Mittelwert (s) & 103,4 & 58,3 & 38,3 & $-34{,}3$\,\% \\
+Graph-Schritte, Median & 27 & 25 & 15 & $-40{,}0$\,\% \\
+Werkzeugaufrufe, Median & 18 & 23 & 12 & $-47{,}8$\,\% \\
+Modellaufrufe, Median & 14 & 13 & 8 & $-38{,}5$\,\% \\
+Eingabetokens je Lauf, Median & 226.072 & 202.867 & 109.513 & $-46{,}0$\,\% \\
+Eingabetokens, Summe & 14.536.502 & 7.002.665 & 3.653.516 & $-47{,}8$\,\% \\
+\quad davon zwischengespeichert & n.\,e. & 82,0\,\% & 81,2\,\% & -- \\
+\quad nicht zwischengespeichert & n.\,e. & 1.261.856 & 685.039 & $-45{,}7$\,\% \\
+Ausgabetokens je Lauf, Median & 6.686 & 1.898 & 1.616 & $-14{,}9$\,\% \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\raggedright\footnotesize n.\,e. = nicht erfasst, da die Nutzungsangaben im Ausgangsstand noch nicht ausgewertet wurden.}
+\end{table}
+
+Alle 15 Läufe des aktuellen Stands endeten mit einer belegten Antwort, während im Ausgangsstand vier Läufe die Obergrenze erreichten. Gegenüber dem Vergleichsstand sank die mediane Dauer um 28,3\,\%. Stärker gingen die Zahl der Modellaufrufe mit 38,5\,\% und die der Werkzeugaufrufe mit 47,8\,\% zurück. Je Modellaufruf wurden 1,56 statt 1,38 Werkzeugaufrufe angefordert, jeweils als Verhältnis der Summen über alle Läufe. Auf das Sprachmodell entfielen 78,8\,\% der summierten Modell- und Werkzeugzeit. Dies bestätigt den Befund aus Abschnitt~\ref{subsec:impl-befund}, wonach sich die Dauer vor allem über die Zahl der Modellaufrufe beeinflussen lässt.
+
+Die Eingabetokens gingen im Median um 46,0\,\% zurück. Der zwischengespeicherte Anteil blieb mit 81,2 gegenüber 82,0\,\% nahezu unverändert, sodass auch die nicht zwischengespeicherten Eingabetokens um 45,7\,\% sanken. Die Einsparung beruht damit nicht auf einer Verlagerung in den Zwischenspeicher, sondern auf einer geringeren Eingabe insgesamt. Wie diese Größen zu lesen sind, erläutert Abschnitt~\ref{subsec:eval-effizienz}. Die Mittelwerte werden von der Anfrage A3 bestimmt, auf deren drei Läufe 67,1\,\% aller Eingabetokens des aktuellen Stands entfallen. Je Anfrage zeigen D1 und C3 die größten Rückgänge der Eingabetokens mit 66,8 und 70,6\,\%. Bei C3 geht der Rückgang mit einer vollständigeren Antwort einher. Im Vergleichsstand nannten die drei Läufe eine, eine und vier der vier erwarteten Erweiterungen, im aktuellen Stand nannten alle drei Läufe sämtliche vier. A1 dauerte dagegen im Median 34,8 statt 22,7\,s, obwohl die Zahl der Graph-Schritte mit 17 unverändert blieb. Die Ursache liegt vermutlich in der schwankenden Antwortzeit des Modells, was sich mit drei Läufen je Anfrage jedoch nicht prüfen lässt.
+
+Die automatisch prüfbaren Kriterien zu A1, B2 und D1 wurden in beiden Ständen in allen Läufen erfüllt. Bei A3 blieb es in beiden Ständen bei drei von neun Kriterien. Kein Lauf erkannte, dass der Quelltext der Erweiterung die Regelgruppe unter einem anderen Namen abfragt als jenem, der im Customizing gepflegt ist. Ebenso blieb die Einschränkung auf bestimmte Personalbereiche ungeprüft. Beide Befunde liegen im Quelltext eines Erweiterungsincludes, den die ADT-Schnittstelle nicht ausliefert, da das Zielsystem die Anfrage mit einem Serverfehler beantwortet. % PRÜFEN: liegt die Einschränkung auf die Personalbereiche 0003/0004/0017 im Include? (Testfalldoku)
+Die Durchsicht der Antworten zu A3 zeigt zudem die Grenze der automatischen Prüfung. Im ersten Lauf stellt die Antwort fest, im Quelltext existiere keine gesonderte Filterung nach Lehrjahren, obwohl dieser Quelltext nicht gelesen werden konnte. Dies entspricht einer unbelegten Interpretation (F5) und zugleich einer fehlenden Enthaltung (F6) nach Tabelle~\ref{tab:fehlerklassen}. Das automatische Kriterium gegen Falsch-Negativaussagen wertete die Antwort dennoch als unauffällig. Die beiden übrigen Läufe weisen das Include als nicht lesbar aus und leiten seine Wirkung aus den Objekten ab, die es laut Verwendungsnachweis verwendet. Dieser belegt jedoch nur, welche Objekte das Include verwendet, nicht aber, wie es sie auswertet.
