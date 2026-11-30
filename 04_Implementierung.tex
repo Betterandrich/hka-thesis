@@ -1,46 +1,476 @@
 \chapter{Prototypische Umsetzung}
 \label{Implementierung}
-% GEÄNDERT: Vorlagentext entfernt; Kapitel spiegelt die Teilaspekte aus Kap. 3 (Betreueranmerkung S4: gleiche Überschriften, keine Überraschungen, nur was die Evaluation benötigt)
+% NEU (24.11.): Kapitel nach der Gliederung vom 24.11. ausgeschrieben. Quellenkürzel in Kommentaren: [Code] = ZIP vom 16.11. (Datei, Zeile), [Ü] = Übergabe 24.09., [AR] = Architektur-Review 06./20.10., [PS] = Prototyp-Stände, [CR] = Code-Reviews 06./12.11., [Perf] = Leistungsanalyse 05.11. (docs/perf/2026-11-05_agent_performance.md im ZIP)
+% Stellen mit "% PRÜFEN" stützen sich nicht auf den Code, sondern auf Notizen zu [Ü], [AR], [PS] oder [CR] und sind vor der Abgabe gegen diese Unterlagen zu prüfen.
 
-% NEU: Kapiteleinleitung
-Aufbauend auf dem in Kapitel~\ref{Ansatz} beschriebenen Zielentwurf beschreibt dieses Kapitel dessen prototypische Umsetzung. Die Implementierung dient dabei ausschließlich der Evaluation in Kapitel~\ref{Evaluation}, sodass nur jene technischen Details dargelegt werden, die zum Nachvollziehen der Ergebnisse sowie zum Nachbau des Verfahrens erforderlich sind. Die Gliederung folgt den Verarbeitungsschritten aus Abschnitt~\ref{sec:teilaspekte}, und für jeden Verarbeitungsschritt wird ausgewiesen, welche Teile des Zielentwurfs umgesetzt sind und welche nicht. % GEÄNDERT (21.10.): Begriff einheitlich mit Kap. 3
+Aufbauend auf dem Zielentwurf aus Kapitel~\ref{Ansatz} beschreibt dieses Kapitel die prototypische Umsetzung. Dargelegt werden nur die technischen Details, die zum Nachvollziehen der Evaluation in Kapitel~\ref{Evaluation} und zum Nachbau des Verfahrens erforderlich sind. Abschnitt~\ref{sec:impl-gesamtkontext} ordnet den Prototyp in den Zielentwurf ein und zeichnet seine Entwicklung nach, Abschnitt~\ref{sec:impl-umgebung} nennt die Randbedingungen. Die Abschnitte~\ref{sec:impl-architektur} und \ref{sec:impl-schritte} weisen je Verarbeitungsschritt aus, wie die Teile des Zielentwurfs umgesetzt sind. Abschnitt~\ref{sec:impl-ui} beschreibt die Oberfläche aus Sicht der Testenden. Abschnitt~\ref{sec:impl-abgleich} gleicht den Stand mit den Anforderungen ab und benennt die bekannten Mängel. %EVTL den letzten Satz wieder rausnehmen.
 
-\section{Systemumgebung und Datenbasis}
+Die Quelltextauszüge stammen aus dem am 16.11.2026 bereitgestellten Stand, welcher auch für die Evaluation benutzt wurde. Ihre Zeilennummern entsprechen den Originaldateien. Entfernt wurde lediglich die gemeinsame Einrückung, während die im Quelltext ohne Umlaute geschriebenen Kommentare unverändert bleiben.
+
+\section{Umsetzung im Gesamtkontext}
+\label{sec:impl-gesamtkontext}
+
+Der Prototyp des Analyseframeworks trägt den Namen ARGOS. Frühere Stände wurden als \glqq adt-mcp\grqq{} und \glqq semantic-explorer\grqq{} bezeichnet, wobei beide Namen in Teilen des Quelltexts erhalten sind. % [CR 12.11.]
+ARGOS ist eine Webanwendung, in der Beratende Fragen zum Customizing des Systems C4T stellen und eine Antwort mit den zugehörigen Belegen erhalten. Für die vier Verarbeitungsschritte aus Abschnitt~\ref{sec:loesung} ergibt sich folgender Umsetzungsstand:
+\begin{description}
+	\item[Schritt 1, Relevante Konfiguration erschließen:] Alle drei Einstiege und die beiden nachgelagerten Werkzeuge stehen bereit. Der Schemakorpus wurde initial erstellt und entspricht der Systemsprache des C4T.
+	\item[Schritt 2, Semantisch interpretieren:] Schlüsselwerte und Merkmale werden deterministisch aufgelöst, Quelltext wird über eigene Werkzeuge gelesen.
+	\item[Schritt 3, Aussagen an Systemdaten absichern:] Belegabfragen, Nachforderung und Obergrenze der Arbeitsschritte sind vorhanden. Die drei inhaltlichen Prüfstufen fehlen, sodass die Belegprüfung (K4) nur aus der Vorstufe besteht. %Stimmt das wirklich so?
+	\item[Schritt 4, Abweichung vom Standard ausweisen:] Namensraum und Quelltextvergleich sind vorhanden, der Abgleich mit dem ausgelieferten Referenzinhalt fehlt. Die Abweichungsprüfung (K5) besteht nicht als eigene Komponente.
+\end{description}
+Abbildung~\ref{fig:umsetzungsstand} überträgt diesen Stand auf die Architektur aus Abbildung~\ref{fig:architektur}.
+
+% TODO Grafik: abb4_1_umsetzungsstand aus Grafiken/drawio/abb3_3_architektur.drawio ableiten: Komponenten nach Stand kennzeichnen (umgesetzt / teilweise / nicht umgesetzt), K4 nur "Vorstufe", K5 nur "Namensraum, Quelltextvergleich", Produktnamen aus Abschnitt 4.3 an die Komponenten. Bis dahin erscheint ein Platzhalter.
+\begin{figure}[htbp]
+	\centering
+	\IfFileExists{Grafiken/abb4_1_umsetzungsstand.pdf}{%
+		\includegraphics[width=\linewidth]{Grafiken/abb4_1_umsetzungsstand.pdf}}{%
+		\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering Platzhalter: Abb.~4.1 Umsetzungsstand\\(Grafiken/abb4\_1\_umsetzungsstand.pdf)}}}
+	\caption[Umsetzungsstand des Prototyps ARGOS]{Umsetzungsstand des Prototyps ARGOS, übertragen auf die Architektur aus Abbildung~\ref{fig:architektur}, mit den eingesetzten Produkten je Komponente (eigene Darstellung).}
+	\label{fig:umsetzungsstand}
+\end{figure}
+
+\textbf{Entwicklungsverlauf}
+
+Der bereitgestellte Stand ist aus acht Entwicklungsständen hervorgegangen, auf die sich die folgenden Abschnitte beziehen, wenn sie ersetzte Ansätze begründen:
+% Quellen: [PS 18.08./08.09./01.10.], [Ü 24.09.], [AR 06./20.10.], [CR 06./12.11.], [Perf 05.11.]; Datumsangaben zusätzlich in den Kopfkommentaren von core/session.py, core/prompts.py, mcp_server/ddic_relations.py, mcp_server/code_tools.py
+\begin{enumerate}
+	\item \textbf{Durchstich (August):} Ein Werkzeugserver liest über die ADT Tabelleninhalte und Quelltexte und ist als Unterprozess an einen Agenten mit dem Modell \code{gemini-2.5-flash} angebunden. % [PS 18.08.]; archive/baselines/adt_agent.py, probes/test_mcp_call.py
+	\item \textbf{Semantische Suche (Anfang September):} Schemakorpus auf Feldebene, Suchindex sowie gefilterte Wert- und Strukturabfrage kommen hinzu. % [PS 08.09.]
+	\item \textbf{Prüfschleifen (Mitte September):} Die Filterregel greift beim Aufbau des Schemakorpus, fest programmierte Prüfschleifen binden die gefundenen Felder an das System. % archive/baselines/grounding_loop.py, interpret_loop.py
+	\item \textbf{Routing (Ende September):} Beziehungen werden aus dem Data Dictionary gelesen, der IMG-Index kommt hinzu. Ein Router verteilt die Anfragen auf zwei Agenten. % [Ü 24.09.]
+	\item \textbf{Testfälle (Anfang Oktober):} Die Fragen der Testfalldokumentation des Kooperationspartners werden hinterlegt und über einen Testläufer wiederholt ausgeführt. % [PS 01.10.]; tests/cases.py
+	\item \textbf{Verallgemeinerung (Oktober):} Ein Agent mit einem Prompt ersetzt den Router, projektspezifische Hinweise entfallen, Begriffszuordnung und Merkmalsauflösung werden zu Werkzeugen. % [AR 06.10.]
+	\item \textbf{Modell und Quelltext (Oktober):} Das Sprachmodell wird gewechselt, Werkzeuge für Programme, Funktionsbausteine und Pakete ergänzen den Werkzeugserver. % [AR 20.10.]; code_tools.py datiert 20.10.2026 -- PRÜFEN: Datum des Modellwechsels
+	\item \textbf{Leistung und Betrieb (November):} Eine Leistungsanalyse verkürzt die Laufzeiten, Code-Reviews bereinigen den Stand und am 16.11.2026 wird der Prototyp auf der BTP bereitgestellt. % [Perf 05.11.], [CR 06./12.11.]
+\end{enumerate}
+
+\section{Randbedingungen}
 \label{sec:impl-umgebung}
+% VERSCHOBEN (16.11.) aus Abschnitt 3.2 (Prof-Hinweis A8); Label beibehalten, da in Kap. 3 referenziert
 
-% NEU (übernommen aus Textbaustein 21.09.2026, Abschnitt 4.1)
-Die prototypische Umsetzung erfolgt gegen ein SAP-System, auf das nicht unmittelbar, sondern über eine in der Entwicklungsumgebung hinterlegte Verbindungsbeschreibung zugegriffen wird. Der Zugriff auf die Metadatenebene erfolgt über die REST-Schnittstelle der ABAP Development Tools (ADT); die fachlichen Abfragen werden über deren Endpunkt für freie Datenvorschauen abgesetzt.
+Drei Randbedingungen prägen die Umsetzung, ohne aus den Anforderungen zu folgen. Sie werden getrennt ausgewiesen, da sie die Übertragbarkeit der Ergebnisse begrenzen.
 
-Die Datenbasis der semantischen Suche bildet das Data Dictionary. Herangezogen werden die Feldliste der Tabellen sowie die Beschreibungstexte auf Tabellen- und auf Datenelementebene, sodass jedes Feld mit den auf drei Ebenen verfügbaren sprachlichen Informationen beschrieben wird. Die Eingrenzung des betrachteten Objektbestands erfolgt über den Objektkatalog, der jedem Entwicklungsobjekt sein Paket sowie seinen Ursprung zuordnet. Diese Eingrenzung ist von der in Abschnitt~\ref{subsec:ta-erschliessen} begründeten inhaltlichen Filterung des Schemakorpus zu unterscheiden: Der Objektkatalog begrenzt, welcher Ausschnitt des Systems überhaupt betrachtet wird, während die inhaltliche Filterung innerhalb dieses Ausschnitts bestimmt, welche Tabellen als Träger von Customizing in den Korpus aufgenommen werden.
-% Zu prüfen vor Übernahme: Nennung von Systembezeichnung und Mandant mit dem Kooperationspartner klären.
-% Ergänzen: Ablage der Codebasis und Folgen für die Nachvollziehbarkeit (Textbaustein 15.09.2026).
+\textbf{Betriebsplattform:} Der Kooperationspartner gibt die SAP Business Technology Platform (BTP) vor. Die Anwendung läuft daher in deren Cloud-Foundry-Umgebung und bezieht beide Modelle über den Generative AI Hub derselben Plattform.
 
-\section{Relevante Konfiguration erschließen}
-\label{sec:impl-erschliessen}
-% TODO (Umsetzung, Stand Prototyp 23.09.2026):
-%  - Korpusaufbau offline: Pakete über TADIR -> Filter DD02L (TABCLASS = TRANSP, CONTFLAG C/G) -> Felder DD03L/DD08L/DD02T -> Texte DD04T mit Sprachrückfall -> F1-Doku DOKTL
-%  - Granularität Feld (Default) bzw. Tabelle; Baseline ohne F1-Doku
-%  - Einbettung über Orchestration-Dienst des Generative AI Hub; Dimension konfigurierbar; L2-Normalisierung
-%  - FAISS IndexFlatIP (exakte Suche, Skalarprodukt = Kosinus) + Metadaten-JSON
-%  - Werkzeuge search_schema, describe_table, query_table (nur Gleichheitsfilter, Feldprojektion, beleg_sql)
-%  - MCP-Server (FastMCP), streamable HTTP, einmal gestartet je Sitzung
-%  - Umfang des Korpus (Anzahl Tabellen/Felder) angeben
+\textbf{Lesender Zugriff:} Der Prototyp greift ausschließlich lesend auf das Zielsystem zu, da eine Analyse ihren eigenen Gegenstand nicht verändern darf. Hinzu kommt der Befund, dass MCP-Clients die vom Modell gewählten Aufrufe häufig ohne unabhängige Prüfung ausführen \cite{li_first_2026}. Ein Werkzeug, das nicht schreiben kann, richtet auch bei einem fehlgeleiteten Aufruf keinen Schaden an. Tabelleninhalte werden aus diesem Grund über den Endpunkt der ADT für freie Datenvorschauen gelesen, der nur \code{SELECT}-Anweisungen ausführt. Zudem formuliert das Sprachmodell keine Abfrage als Text. Der Werkzeugserver setzt sie aus strukturierten Bedingungen zusammen, die nur Gleichheit und Mengenzugehörigkeit kennen. Zusätzlich prüft dieser Tabellen- und Feldnamen auf zulässige Zeichen. % adt_server.py Z. 191--263
+Da der Rumpf der Datenvorschau je Zeile höchstens 255 Zeichen annimmt, werden lange Wertlisten über mehrere Zeilen umgebrochen. % [PS 08.09.]: HTTP 400 bei langen IN-Listen; adt_server.py Z. 188, 203--217
 
-\section{Semantisch interpretieren}
-\label{sec:impl-interpretieren}
-% TODO (Umsetzung):
-%  - ReAct-Agent (LangChain create_agent), Router customizing | code, Systemprompt mit Vorgehensschritten
-%  - Modellanbindung über Generative AI Hub, gekapselt in einer Funktion (Modellwechsel)
-%  - Klartextauflösung: CHECKTABLE -> Texttabelle (FRKART TEXT), Join nur bei eindeutiger Zuordnung und Wertüberlappung
-%  - Merkmale: is_feature (T549B), decode_feature (T549C), resolve_value text | lexical | abstain
-%  - read_source, search_objects, list_package für kundeneigenen Code
-%  - Oberfläche (Chainlit) mit Protokoll und Belegen
+\textbf{Einzelsystem:} Entwickelt und evaluiert wird gegen das in Abschnitt~\ref{sec:ansatz} eingeführte System C4T, aus dem auch Schemakorpus und IMG-Index aufgebaut werden. Alle Befunde dieses Kapitels sind damit Befunde an einem System.
 
-\section{Aussagen an Systemdaten absichern}
-\label{sec:impl-absichern}
-% TODO (Umsetzung): Belegführung über beleg_sql und Trace-Sammlung; Prüfschleife als LangGraph-Zustandsautomat;
-% Stand ehrlich ausweisen: im produktiven Agentenpfad derzeit Belegdisziplin über den Systemprompt, deterministische Schleifen als Vergleichsbasis.
+\textbf{Weg zum Zielsystem}
 
-\section{Abweichung vom Standard ausweisen}
-\label{sec:impl-abweichung}
-% TODO (Umsetzung): derzeit nur Namensraum (Z/Y-Datenelemente, Z-Objektsuche); Referenzabgleich noch nicht umgesetzt.
+Entwickelt wurde im SAP Business Application Studio. Dort stellt die Entwicklungsumgebung eine hinterlegte Verbindungsbeschreibung (Destination) als lokale Adresse bereit und ergänzt Anmeldedaten und Mandant. % [PS 18.08.]; mcp_server/config.py Z. 16, adt_server.py Z. 39--52
+In der Cloud-Foundry-Umgebung entfällt dieser Weg, da C4T nicht aus dem Internet erreichbar ist. Der Destination-Dienst liefert dort Adresse und Anmeldedaten, der Connectivity-Dienst stellt einen Proxy bereit und der Cloud Connector verbindet diesen mit dem Netz des Zielsystems. Das Modul \code{btp_connectivity.py} holt für beide Dienste ein Zugriffstoken und richtet den Proxy mit der Standortkennung des Cloud Connectors ein. Außerhalb der BTP liefert es keinen Client, sodass der Werkzeugserver in beiden Umgebungen unverändert bleibt. % btp_connectivity.py Z. 130--209
+Alle Anfragen erreichen das Zielsystem unter dem technischen Benutzer der Destination. Welche Tabellen lesbar sind, bestimmen damit dessen Berechtigungen und nicht die Person, die fragt.
+
+\section{Architektur der Umsetzung}
+\label{sec:impl-architektur}
+
+\textbf{Zuordnung der Technologien}
+
+Komponenten, Datenbestände und externe Systeme aus Abschnitt~\ref{sec:loesung} werden durch folgende Produkte umgesetzt, deren Versionen der Datei \code{requirements.txt} entsprechen:
+% [QUELLE ERGÄNZEN]: Software-Referenzen für Chainlit, LangChain/LangGraph, langchain-mcp-adapters und FastMCP; FAISS ist mit douze_faiss_2025 belegt
+\begin{enumerate}
+	\item[\textbf{K1}] Chainlit~2.12, ein Python-Rahmenwerk für Dialogoberflächen (\code{app_chainlit.py}).
+	\item[\textbf{K2}] LangChain~1.4 mit \code{create_agent}, das einen Graphen in LangGraph~1.2 mit den Knoten \code{model} und \code{tools} nach dem ReAct-Muster erzeugt \cite{yao_react_2023} (\code{core/}).
+	\item[\textbf{K3}] FastMCP~3.4, das aus Python-Funktionen und deren Dokumentationstexten MCP-Werkzeuge erzeugt (\code{mcp_server/}).
+	\item[\textbf{K4, K5}] Keine eigenen Komponenten. Die Vorstufe liegt im Orchestrator, Namensraum-Kennzeichen und Konsistenzregel liegen in Werkzeugserver und Prompt.
+	\item[\textbf{D1, D2}] JSON-Dateien mit FAISS-Indizes für die exakte Suche \cite{douze_faiss_2025}, offline aufgebaut durch die Skripte \code{build_evs_corpus.py}, \code{build_faiss_index.py} und \code{build_img_index.py}.
+	\item[\textbf{E1}] Generative AI Hub über das SDK \code{sap-ai-sdk-gen}~7.4 und dessen Orchestration-Dienst, mit \code{gemini-3.8-flash} als Sprachmodell und \code{text-embedding-3-large} (3.072 Dimensionen) als Embedding-Modell.
+	\item[\textbf{E2}] C4T auf Basis von SAP S/4HANA, angesprochen über die REST-Schnittstelle der ADT.
+\end{enumerate}
+Die Grenzen zwischen den Komponenten sind als Regeln für Importe festgelegt. Der Orchestrator importiert keinen Code des Werkzeugservers und erreicht das System nur über das MCP, die Oberfläche importiert nur die Sitzungsklasse des Orchestrators. % README.md, Tabelle "Aufbau"; core/config.py Z. 1--7
+Zielsystem, Indizes und Embedding-Modell kennt allein der Werkzeugserver.
+
+\textbf{Prozesse und Protokolle}
+
+Betrieben wird eine Cloud-Foundry-Anwendung mit einer Instanz, an die Destination-, Connectivity- und Authentifizierungsdienst gebunden sind. % manifest.yml
+Gestartet wird die Oberfläche. Den Werkzeugserver startet der Orchestrator beim ersten Bedarf als Unterprozess und spricht ihn über das MCP mit dem Transport \glqq streamable HTTP\grqq{} an. Ist die Adresse eines externen Servers konfiguriert, entfällt der Start, sodass sich der Werkzeugserver auch getrennt betreiben lässt. % core/mcp_runtime.py Z. 1--12, 48--72
+Listing~\ref{lst:agent} zeigt den Aufbau des Agenten. Die Werkzeuge werden einmal je Sitzung geladen. Das Betriebswerkzeug \code{server_info} meldet Systemanbindung und Indexgrößen und wird danach aus der Liste entfernt (Zeile~164), sodass das Sprachmodell nur fachliche Werkzeuge sieht. Eine eigene Schleife entfällt, da die Abfolge aus Überlegung, Werkzeugaufruf und Auswertung im erzeugten Graphen liegt (Zeile~173).
+
+\begin{lstlisting}[float=htbp, firstnumber=157, caption={Übergabe der Werkzeuge an den Agenten (\texttt{core/session.py}, Z.~157--173)}, label=lst:agent]
+    by_name = {t.name: t for t in tools}
+    if "server_info" in by_name and tracing.SERVER_INFO is None:
+        try:
+            raw = await by_name["server_info"].ainvoke({})
+            tracing.SERVER_INFO = json.loads(extract_text(raw) if not isinstance(raw, str) else raw)
+        except Exception as e:                          # noqa: BLE001
+            tracing.SERVER_INFO = {"error": f"{type(e).__name__}: {e}"}
+    self._tools = [t for t in tools if t.name not in _INTERNAL_TOOLS]
+    return self._tools
+
+@staticmethod
+def _create_agent(tools):
+    try:
+        from langchain.agents import create_agent           # LangChain 1.x
+    except ImportError:                                     # Fallback aelterer Pfad
+        from langgraph.prebuilt import create_react_agent as create_agent
+    return create_agent(get_llm(), tools)
+\end{lstlisting}
+
+\textbf{Modellzugang}
+
+Der Zugriff auf das Sprachmodell ist in der Funktion \code{get_llm} gekapselt, über die jede andere Stelle des Orchestrators das Modell erhält (Listing~\ref{lst:llm}). Sie kennt zwei Anbindungen. Beim Proxy-Zugang des Generative AI Hub benötigt jedes Modell ein eigenes Deployment, während der Orchestration-Dienst alle Modelle über ein Deployment bereitstellt und sie allein über den Namen auswählt. Modell und Anbindung werden über Umgebungsvariablen gewählt (NFA2).
+
+\begin{lstlisting}[float=htbp, firstnumber=15, caption={Kapselung des Modellzugriffs (\texttt{core/llm.py}, Z.~15--33)}, label=lst:llm]
+def get_llm():
+    """Lazy-Singleton: erst beim ersten Aufruf verbinden (Start bleibt schnell).
+    LLM_BACKEND=proxy (init_llm) oder orchestration (core/llm_orchestration.py)."""
+    global _LLM
+    if _LLM is None:
+        if config.LLM_BACKEND == "orchestration":
+            from core.llm_orchestration import ChatOrchestration
+            _LLM = ChatOrchestration(model_name=config.LLM_MODEL,
+                                     model_params=config.LLM_PARAMS,
+                                     deployment_id=config.ORCH_DEPLOYMENT_ID)
+        elif config.LLM_BACKEND == "proxy":
+            from gen_ai_hub.proxy import get_proxy_client
+            from gen_ai_hub.proxy.langchain import init_llm
+            _LLM = init_llm(config.LLM_MODEL,
+                            proxy_client=get_proxy_client("gen-ai-hub"),
+                            max_tokens=config.LLM_MAX_TOKENS)
+        else:
+            raise ValueError(f"LLM_BACKEND unbekannt: {config.LLM_BACKEND!r} (proxy|orchestration)")
+    return _LLM
+\end{lstlisting}
+
+Im Oktober wurden Modell und Anbindung gewechselt, da \code{gemini-2.5-flash} im Generative AI Hub nicht mehr bereitgestellt werden sollte. % [AR 20.10., Abschn. 8] PRÜFEN: Wortlaut des Anlasses
+Gewählt wurde \code{gemini-3.8-flash} über den Orchestration-Dienst. Da das SDK für diesen Dienst keine Anbindung an LangChain bietet, ergänzt der Prototyp eine eigene Klasse \code{ChatOrchestration}, welche die Nachrichten zwischen beiden Formaten übersetzt. Sie gibt zudem die signierten Denkblöcke früherer Antworten unverändert zurück, ohne die das neue Modell mehrstufige Werkzeugaufrufe ablehnt. % core/llm_orchestration.py Z. 1--21
+Der Wechsel betraf damit eine Datei und die Konfiguration. Das Embedding-Modell ist getrennt davon im Werkzeugserver gekapselt, da nur dieser die Suchindizes verwendet (\code{mcp_server/embedding.py}).
+
+\textbf{Werkzeugkatalog}
+
+Der Werkzeugserver stellt 21 Werkzeuge bereit, von denen 20 an das Sprachmodell gehen. Tabelle~\ref{tab:werkzeuge} ordnet sie dem Entwurf zu. % GEÄNDERT ggü. Gliederung: Katalog hier statt in 4.4.1, da er alle Verarbeitungsschritte umfasst
+Die Beschreibung, die das Modell zu einem Werkzeug erhält, ist der Dokumentationstext der Python-Funktion. Der Systemprompt ergänzt je Werkzeug eine Zeile.
+
+\begin{table}[htbp]
+\centering
+\caption{Werkzeuge des Werkzeugservers und ihre Zuordnung zum Entwurf}
+\label{tab:werkzeuge}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{1.4cm}}
+\toprule
+\textbf{Werkzeug} & \textbf{Entsprechung im Entwurf} & \textbf{Schritt} \\
+\midrule
+\code{search_schema} & semantische Suche & 1 \\
+\code{find_img_activity} & Einstieg über den IMG & 1 \\
+\code{lookup_term} & Begriffszuordnung & 1 \\
+\code{describe_table}, \code{explain_relations}, \code{connection_path} & Struktur- und Beziehungsabfrage & 1 \\
+\code{query_table}, \code{read_table_contents} & Wertabfrage & 1 \\
+\code{code_texts} & Auflösung von Schlüsselwerten & 2 \\
+\code{is_feature}, \code{decode_feature}, \code{resolve_feature_term} & Auflösung von Merkmalen & 2 \\
+\code{read_source}, \code{read_program}, \code{read_function_module}, \code{code_outline} & Eigenentwicklungen als Kontext & 2 \\
+\code{search_objects}, \code{list_package}, \code{explore_package} & Auffinden von Eigenentwicklungen & 2, 4 \\
+\code{compare_sources} & Vergleich zweier Quelltexte & 4 \\
+\code{server_info} & Betriebsinformation & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Ersetzte Ansätze}
+
+Drei Ansätze früherer Stände wurden durch diese Architektur ersetzt:
+\begin{itemize}
+	\item \textbf{Transport über stdio:} Anfangs startete der Orchestrator den Werkzeugserver über den Transport \glqq stdio\grqq, bei dem die Standardausgabe des Servers als Protokollkanal dient. Jede andere Ausgabe auf diesem Kanal störte das Protokoll. Zudem startete jeder Client einen eigenen Serverprozess samt Suchindex. Heute läuft genau ein Serverprozess über HTTP. % adt_server.py Z. 1146--1149, embedding.py Z. 50--52, mcp_runtime.py Z. 1--12 -- PRÜFEN [PS]: Stand des Wechsels
+	\item \textbf{Router mit zwei Agenten:} In Stand~4 ordnete ein vorgeschalteter Modellaufruf jede Frage dem Customizing oder dem Quelltext zu. Beide Agenten nutzten dieselben Werkzeuge und unterschieden sich nur im Prompt, sodass Fragen zu beidem fehlgeleitet wurden. Seit dem 06.10. kombiniert ein Agent drei im Prompt beschriebene Vorgehensbausteine für Konfiguration, Quelltext und Konsistenz. % core/prompts.py Z. 1--16; archive/*-2026-10-06.patch (_route)
+	\item \textbf{Eigener Lesedienst im SAP-System:} Ein im Zielsystem entwickelter Dienst hätte Metadaten und Werte gebündelt bereitstellen können, jedoch eine Entwicklung und einen Transport in jedes zu analysierende System vorausgesetzt. Die ADT-Schnittstelle steht dagegen ohne Eingriff in das Zielsystem bereit. % PRÜFEN [PS, AR]: Erwägung und Begründung gegen die Unterlagen abgleichen; im ZIP nicht belegt
+\end{itemize}
+
+\textbf{Protokollierung}
+
+Für die Evaluation schreibt der Orchestrator je Anfrage ein Protokoll mit Frage, Antwort, allen Werkzeugaufrufen samt Belegabfragen, Tokens, Zeitanteilen und Schalterstellungen. Ein Testläufer führt die hinterlegten Testfälle über denselben Pfad wie die Oberfläche aus und wertet die Protokolle aus. % core/trace.py; tests/run_agent_cases.py, tests/analyze_traces.py
+Im bereitgestellten Stand ist die Ablage abgeschaltet, da die Protokolle Inhalte des Zielsystems enthalten. % manifest.yml: TRACE "0"
+
+\section{Verarbeitungsschritte in der Umsetzung}
+\label{sec:impl-schritte}
+
+Die folgenden Abschnitte tragen die Überschriften der Abschnitte~\ref{subsec:ta-erschliessen} bis \ref{subsec:ta-abweichung}. Jeder beschreibt zuerst den umgesetzten Teil und danach die Ansätze, die ihm vorausgingen.
+
+\subsection{Relevante Konfiguration erschließen}
+\label{subsec:impl-erschliessen}
+
+\textbf{Aufbau des Schemakorpus}
+
+Das Skript \code{build_evs_corpus.py} liest aus dem Objektkatalog (\code{TADIR}) die Tabellen der gewählten Pakete und wendet darauf die Filterregel an (Listing~\ref{lst:filterregel}). Es zählt dabei getrennt, aus welchem Grund eine Tabelle verworfen wird, sodass der Ausschluss je Aufbau nachvollziehbar bleibt.
+% TODO: Paketauswahl und Kennzahlen aus dem Aufbauprotokoll des Korpus evs_abs_l3072 einsetzen (Pakete, TABL-Objekte, nach Filter behaltene Tabellen, Felddokumente); das ZIP enthält das Verzeichnis corpus/ nicht
+
+\begin{lstlisting}[float=htbp, firstnumber=59, caption={Filterregel beim Aufbau des Schemakorpus (\texttt{build\_evs\_corpus.py}, Z.~59--69)}, label=lst:filterregel]
+keep, drop = [], {"nicht_transp": 0, "contflag": 0, "fehlt_in_dd02l": 0}
+for n in names:
+    r = meta.get(n)
+    if r is None:
+        drop["fehlt_in_dd02l"] += 1
+    elif r.get("TABCLASS") != "TRANSP":
+        drop["nicht_transp"] += 1
+    elif r.get("CONTFLAG") not in ("C", "G"):
+        drop["contflag"] += 1
+    else:
+        keep.append(n)
+\end{lstlisting}
+
+Für jede verbleibende Tabelle liest das Skript Felder (\code{DD03L}), Fremdschlüssel (\code{DD08L}) und Kurztext (\code{DD02T}). Die Beschreibungstexte der Datenelemente (\code{DD04T}) werden zuerst auf Deutsch gelesen und nur bei Fehlen auf Englisch ergänzt. % build_evs_corpus.py Z. 84--124 (Default --language E); adt_server.py Z. 376--384 (Kurztext nur E)
+% PRÜFEN: Mit welcher Sprache wurde evs_abs_l3072 gebaut? Falls --language D, Absatz anpassen. Kap. 3.4.1 (Deutsch primär) und der dortige Kommentar ("Hauptsprache Englisch") widersprechen sich.
+Hinzu kommt die Feldhilfe (\code{DOKTL}) in ihrer höchsten Version, ohne inhaltsleere Abschnittsmarken und auf 600 Zeichen gekürzt. Listing~\ref{lst:dokument} zeigt das daraus gebildete Dokument je Feld. Eingebettet werden nur die beschreibenden Angaben, während Prüftabelle und Namensraum-Kennzeichen als Metadaten daneben stehen.
+
+\begin{lstlisting}[float=htbp, firstnumber=213, caption={Dokumentvorlage eines Felds im Schemakorpus (\texttt{build\_evs\_corpus.py}, Z.~213--223)}, label=lst:dokument]
+for f in meta["fields"]:
+    de = f["data_element"]
+    desc = texts.get(de) or de or f["field"]
+    typ = f"{f['datatype']} {_clean_len(f['length'])}".strip()
+    keytag = ", Schlüssel" if f["key"] else ""
+    # Embed-Text = nur Semantik. Die F1-Doku haengt hinten an: sie bringt
+    # Fachvokabular ein, das im Feldnamen und Kurztext fehlt.
+    doku_text = docu.get(de, "")
+    text = f"{meta['table']}.{f['field']} ({typ}{keytag}) — {desc} | Tabelle: {short}"
+    if doku_text:
+        text += f" | Doku: {doku_text}"
+\end{lstlisting}
+
+\textbf{Suchindex und semantische Suche}
+
+Das Skript \code{build_faiss_index.py} bettet die Dokumente ein, normalisiert die Vektoren auf die Länge eins und legt sie in einem Index für die exakte Suche über das Skalarprodukt ab (\code{IndexFlatIP}). Zur Laufzeit bettet der Werkzeugserver die Anfrage mit demselben Modell ein. Passt deren Dimension nicht zum Index, bricht er mit einer Meldung ab, statt sinnlose Treffer zu liefern. % adt_server.py Z. 98--126
+Listing~\ref{lst:suchwerkzeug} zeigt die Deklaration als Werkzeug. Ihr Dokumentationstext legt fest, dass ein Treffer ein Kandidat ist und keine Bestätigung, dass ein Feld existiert. Die Texte der Treffer werden auf 400 Zeichen gekürzt, um den Kontext des Modells zu schonen.
+
+\begin{lstlisting}[float=htbp, firstnumber=438, caption={Deklaration der semantischen Suche als MCP-Werkzeug (\texttt{mcp\_server/adt\_server.py}, Z.~438--444)}, label=lst:suchwerkzeug]
+@mcp.tool()    
+def search_schema(query: str, top_k: int = 10) -> list[dict]:
+    """Semantische Suche über den Schema-Korpus: findet die zu einer natürlichsprachlichen
+    Anfrage bedeutungsähnlichsten Tabellen/Felder. Liefert je Treffer id, Tabelle, Feld,
+    beschreibenden Text (gekuerzt), Ähnlichkeits-Score und das Standard/Z-Datenelement-Flag.
+    Retrieval-Kandidaten – KEINE Bestätigung, dass ein Feld existiert (das prüft query_table)."""
+    return [{**h, "text": (h.get("text") or "")[:400]} for h in _search_schema(query, top_k)]
+\end{lstlisting}
+
+\textbf{Einstieg über den IMG und Begriffszuordnung}
+
+Welche IMG-Aktivitäten zum Personalwesen gehören, leitet \code{build_img_index.py} aus dem Schemakorpus ab. Es ermittelt die Softwarekomponenten der Pakete, in denen dessen Tabellen liegen, und schließt Komponenten der Basis aus. Von den Objekten dieser Pakete führt der Weg über Pflegeobjekte (\code{OBJS}) und Customizing-Aktivitäten (\code{CUS_ACTOBJ}) zu den IMG-Aktivitäten (\code{CUS_IMGACH}) und ihren Texten (\code{CUS_IMGACT}). Jede Aktivität bildet ein Dokument aus Titel, Pflegeobjekten, Tabellen und Dokumentation.
+% TODO: Kennzahlen des IMG-Index img_hr aus dem Aufbauprotokoll einsetzen (Softwarekomponenten, Pakete, IMG-Aktivitäten, davon mit deutschem Text, Dokumente)
+Bei der Suche fasst \code{find_img_activity} gleichlautende Aktivitäten verschiedener Länderversionen zu einem Treffer zusammen und wertet Aktivitäten ohne deutschen Titel leicht ab. % adt_server.py Z. 722--762
+
+Die Begriffszuordnung \code{lookup_term} gleicht einen Fachbegriff mit den deutschen Feldbezeichnern und Beschreibungstexten in \code{DD04T} ab. Abweichend vom Entwurf prüft sie neben dem Begriff selbst Varianten ohne übliche Endungen der Mehrzahl, sodass \glqq Regelgruppen\grqq{} den Bezeichner \glqq Regelgruppe\grqq{} findet. % adt_server.py Z. 814--821
+Zu den gefundenen Datenelementen liefert sie die verwendenden Customizing-Tabellen nach der Filterregel, wobei Tabellen des Schemakorpus vorn stehen.
+
+\textbf{Struktur-, Beziehungs- und Wertabfrage}
+
+\code{describe_table} liefert Felder, Schlüssel, Datenelemente und Prüftabellen. \code{explain_relations} ergänzt Auslieferungsklasse, Fremdschlüssel mit Verknüpfungsbedingung aus \code{DD05S}, Texttabelle, Pflegeviews und IMG-Aktivitäten. \code{connection_path} sucht den kürzesten Weg zwischen zwei Tabellen über Fremdschlüssel oder einen gemeinsamen Pflegeview. Die Wertabfrage \code{query_table} liefert ohne ausdrückliche Vorgabe höchstens 50 Zeilen. Ein unvollständiges Ergebnis kennzeichnet sie, damit das Modell keine Aussage über \glqq alle\grqq{} Einträge aus einer Teilmenge ableitet.
+
+\textbf{Vorangegangene Ansätze}
+
+In Stand~2 entstand der Schemakorpus ohne Filterregel. Für das durchgängige Beispiel stufte die Suche die Tabelle \code{PA2001} und die Struktur \code{PS2001} der Abwesenheiten als relevanter ein als \code{T554S_WEB}. % [PS 08.09.]; PRÜFEN: Protokoll der Suche vor Einführung des Filters sichern (TODO in Kap. 3.4.1)
+Ein Prüfskript bestätigte, dass sich beide Gruppen über Tabellenart und Auslieferungsklasse trennen lassen. Gefiltert wird seither beim Aufbau und nicht im Ablauf des Agenten, da nachträglich entfernte Treffer bereits Plätze der Rangliste belegt haben (Abschnitt~\ref{subsec:ta-erschliessen}).
+
+Vor den beiden zusätzlichen Einstiegen wurde versucht, die Lücke zwischen Fachbegriff und Bezeichner durch eine Erweiterung der Anfrage zu schließen, für die das Sprachmodell aus eigenem Wissen technische Begriffe ergänzte. Der Begriff \glqq Auszubildende\grqq{} führte dabei auf die Tabelle der Ausbildungsarten (\code{T557}) statt auf die Regelgruppen. % archive/baselines/expansion.py, Kopfkommentar
+Da die Erweiterung auf Modellwissen beruhte, war sie weder prüfbar noch an das System gebunden. IMG-Index und Begriffszuordnung ersetzen sie durch Zuordnungen, die im System gepflegt sind (NFA5).
+
+Gewechselt wurde zudem das Embedding-Modell, von \code{text-embedding-3-small} mit 256 auf \code{text-embedding-3-large} mit 3.072 Dimensionen. % mcp_server/config.py Z. 27--28 (Default), manifest.yml -- PRÜFEN [AR]: Anlass und Zeitpunkt
+Zuvor hatte sich gezeigt, dass die Ähnlichkeitswerte sehr eng beieinanderliegen, solange ein Dokument nur Bezeichner, Typ und Kurztext enthält. Dies war der Anlass, die Feldhilfe aufzunehmen. % build_evs_corpus.py Z. 137--140
+
+\subsection{Semantisch interpretieren}
+\label{subsec:impl-interpretieren}
+
+Die Deutung übernimmt das Sprachmodell auf Grundlage eines Systemprompts (\code{core/prompts.py}). Er verpflichtet das Modell, nur aus Gelesenem zu antworten und Fachbegriffe zuerst über die Begriffszuordnung zu bestimmen. Die Antwort folgt einem festen Aufbau aus Antwort, Erklärung, Verbindungen, Befunden und einer Trennung in belegte und interpretierte Aussagen. % prompts.py Z. 128--243
+
+\textbf{Auflösung von Schlüsselwerten}
+
+Das Werkzeug \code{code_texts} bestimmt zu einem Feld über \code{DD08L} die Prüftabelle und über einen Fremdschlüssel der Art \code{TEXT} deren Texttabelle. Ist diese nicht eindeutig, liefert es statt einer Bezeichnung den Grund. Welches Feld der Texttabelle welchem Schlüssel entspricht, entnimmt es den gepflegten Feldzuordnungen in \code{DD05S}. Dass dies erforderlich ist, zeigte sich am System: Das Feld \code{SUBTY} von \code{T554S_WEB} heißt in der Texttabelle \code{T554T} \code{AWART}. % [Ü 24.09.]; adt_server.py Z. 686
+Listing~\ref{lst:codetexts} zeigt die Übersetzung der Schlüssel (Zeilen~298 bis 307). Weitere Schlüssel der gelesenen Zeile, im Beispiel die Gruppierung \code{MOABW}, gehen als Kontext ein. Werte ohne Bezeichnung werden als fehlend ausgewiesen.
+
+\begin{lstlisting}[float=htbp, firstnumber=289, caption={Übersetzung der Schlüssel auf die Felder der Texttabelle (\texttt{mcp\_server/ddic\_relations.py}, Z.~289--307)}, label=lst:codetexts]
+tt = tts[0]
+kmap = self.text_key_map(base, tt)
+path.append({"step": "Texttabelle", "from": base, "to": tt,
+             "join": " AND ".join(f"{base}.{b} = {tt}.{t}" for b, t in kmap.items()
+                                  if b != "MANDT")})
+
+# 3) Texte lesen; Schluessel auf Feldnamen der Texttabelle uebersetzen
+lang, text_fields = self._text_fields(tt)
+where = []
+for bfield, val in base_keys.items():
+    tfield = kmap.get(bfield)
+    if not tfield or tfield == "MANDT":
+        continue
+    if isinstance(val, (list, tuple, set)):
+        vals = [str(v) for v in val]
+        if vals:
+            where.append({"field": tfield, "op": "IN", "values": vals})
+    else:
+        where.append({"field": tfield, "op": "=", "value": str(val)})
+\end{lstlisting}
+
+\textbf{Auflösung von Merkmalen}
+
+\code{is_feature} prüft ein Feld gegen das Verzeichnis \code{T549B}, \code{decode_feature} dekodiert den Entscheidungsbaum aus \code{T549C}. % feature_decode.py Z. 1--10 (Kodierung am System ermittelt, 21.09.2026)
+Die Zuordnung eines Fachbegriffs übernimmt \code{resolve_feature_term} in den drei Stufen des Entwurfs. Für die erste Stufe liest es die Bezeichnungen der Rückgabe- und Bedingungswerte nacheinander aus der Texttabelle der Prüftabelle, den Festwerten der Domäne und deren Wertetabelle. Verglichen werden Zeichenketten über das Verhältnis übereinstimmender Zeichen und die längste gemeinsame Teilfolge, wobei ein führendes \glqq Z\grqq{} unberücksichtigt bleibt. Ab einem Wert von 0,6 gilt die Zuordnung als über einen gepflegten Text belegt. % adt_server.py Z. 1064--1070; feature_decode.py Z. 103--111
+Andernfalls vergleicht Listing~\ref{lst:zuordnung} den Begriff mit den Codes selbst. Zugeordnet wird nur, wenn der beste Code mindestens 0,5 erreicht und sich um mindestens 0,12 vom nächstbesten abhebt. Sonst enthält sich das Werkzeug und gibt die Kandidaten zur Rückfrage zurück. Die Schwellenwerte wurden an den Testfällen gesetzt und nicht systematisch kalibriert. % PRÜFEN: Herkunft der Schwellen
+
+\begin{lstlisting}[float=htbp, firstnumber=133, caption={Stufen der Zuordnung eines Fachbegriffs zu einem Code (\texttt{mcp\_server/feature\_decode.py}, Z.~133--156)}, label=lst:zuordnung]
+code_texts = code_texts or {}
+cands = [str(c) for c in candidates]
+
+def _ranked(pairs):
+    return [{"code": c, "score": s} for s, c in pairs[:8]]
+
+if code_texts:
+    st = sorted(((similarity(term, t), c) for c, t in code_texts.items()), reverse=True)
+    if st and st[0][0] >= min_score and (len(st) < 2 or st[0][0] - st[1][0] >= min_margin):
+        best = st[0][1]
+        return {"best": best, "confidence": round(st[0][0], 3), "method": "text",
+                "note": f"ueber Gruppentext '{code_texts.get(best)}'",
+                "ranked": _ranked(st)}
+
+sl = sorted(((similarity(term, c), c) for c in cands), reverse=True)
+if sl and sl[0][0] >= min_score and (len(sl) < 2 or sl[0][0] - sl[1][0] >= min_margin):
+    return {"best": sl[0][1], "confidence": round(sl[0][0], 3), "method": "lexical",
+            "note": "lexikalische Interpretation (kein Gruppentext im DDIC)",
+            "ranked": _ranked(sl)}
+
+return {"best": None, "confidence": round(sl[0][0], 3) if sl else 0.0,
+        "method": "abstain",
+        "note": "nicht eindeutig bestimmbar -- bitte Regelgruppe/Code bestaetigen",
+        "ranked": _ranked(sl)}
+\end{lstlisting}
+
+Im Beispiel wird \glqq Auszubildende\grqq{} über die gepflegte Bezeichnung der Regelgruppe \code{ZAZUBI} zugeordnet und gilt damit als belegt. In allen sechs Läufen der Leistungsanalyse enthielt die Antwort auf die Beispielanfrage nach der automatischen Vorprüfung diese Regelgruppe und die Abwesenheitsarten \code{0100}, \code{0420} und \code{0900}. % [Perf] Abschn. 2 und 5 (TC1-Q4b, Auto 100 %)
+
+\textbf{Quelltext als Kontext}
+
+Die drei Grundsätze aus Abschnitt~\ref{subsec:ta-interpretieren} setzen eigene Werkzeuge um. \code{code_outline} erzeugt eine Strukturübersicht mit Zeilennummern zu Routinen, Aufrufen, Erweiterungen, Tabellenzugriffen und Ticketverweisen. Sie beruht auf regulären Ausdrücken und weist sich als Hinweis mit Fundstelle aus, nicht als Deutung. \code{read_program} setzt die Includes eines Programms an ihrer Stelle ein und meldet Includes, die laut Include-Verzeichnis fehlen. Dass aufgerufene Bausteine ebenfalls zu lesen sind, legt der Prompt fest. Kein Werkzeug erzeugt oder führt Code aus.
+
+\textbf{Verdichtung der Werkzeugergebnisse}
+
+Laut Leistungsanalyse entfielen rund 90\,\% der Laufzeit auf das Sprachmodell, dessen Antwortzeit mit dem Kontext wuchs. Einzelne Wertabfragen und Quelltexte lieferten über 100.000 Zeichen. % [Perf] H1, H2, H6
+Seither kürzt der Werkzeugserver große Ergebnisse und kennzeichnet sie als unvollständig. Metadaten des Data Dictionary hält er zudem im Speicher, da sie sich im Betrieb nicht ändern. Zusammen mit einem Stoppkriterium im Prompt sank die mittlere Dauer über 17 Testfragen von 70,1 auf 43,5 Sekunden und die mittlere Zahl der Eingabetokens um 63\,\%. % [Perf] Abschn. 4 und 5 (je 3 Läufe, Median)
+
+\textbf{Grenze des Untersuchungsgegenstands}
+
+Der Entwurf schließt das Lesen von Stammdaten aus. Im Prototyp ist diese Grenze nicht technisch durchgesetzt, da die Wertabfrage jede Tabelle liest, für die der technische Benutzer berechtigt ist. Eingehalten wird sie allein dadurch, dass der Prompt das Vorgehen auf Customizing-Tabellen ausrichtet.
+
+\textbf{Vorangegangene Ansätze}
+
+In den ersten Ständen leitete das Sprachmodell die Texttabelle selbst her, etwa über die Konvention eines angehängten \glqq T\grqq. % ddic_relations.py Z. 3--7
+In Stand~3 übernahm ein Baustein im Code diese Aufgabe, der Prüf- und Texttabelle über gleichnamige Felder verknüpfte und die Zuordnung bei geringer Überschneidung der Werte verwarf. % archive/baselines/answer.py, Kopfkommentar
+Beide Wege konnten eine existierende, aber nicht zugehörige Bezeichnung liefern (F8). Seit Stand~4 wird die Zuordnung deshalb aus \code{DD05S} gelesen. Ein Rest der Namensheuristik besteht fort, da \code{resolve_feature_term} die Bezeichnungen der Bedingungswerte über das gleichnamige Feld der Texttabelle liest. % adt_server.py Z. 646 ("Stufe 2, 2026-09-23"), Z. 907--942
+
+Bis Stand~5 enthielt der Prompt zudem Hinweise zum Customizing des Personalwesens. % [AR 06.10.]; core/session.py Z. 12--14; archive/agent-traces-testfaelle_2026-10-06.patch (_domain_hints)
+Sie verbesserten die Antworten auf die Testfragen, stellten aber Wissen bereit, das in einem fremden System fehlt. Am 06.10. wurden sie entfernt (NFA5) und durch Begriffszuordnung und Merkmalsauflösung ersetzt.
+
+\subsection{Aussagen an Systemdaten absichern}
+\label{subsec:impl-absichern}
+
+\textbf{Belegabfrage je Werkzeugaufruf}
+
+Jedes Werkzeug, das Werte liest, gibt die tatsächlich gesendete Abfrage mit seinem Ergebnis zurück. Der Orchestrator sammelt diese Abfragen und zeigt sie in der Oberfläche an, sodass sich jede gelesene Zeile im System nachprüfen lässt. Die Belegeinheit aus Abschnitt~\ref{subsec:ta-absichern} ist damit nur teilweise umgesetzt. Die Abfrage benennt Tabelle und Filter, nicht aber Feld und Wert einer bestimmten Aussage. Welche Aussage auf welcher Zeile beruht, legt allein das Sprachmodell im Abschnitt \glqq Belegt / interpretiert\grqq{} fest.
+
+\textbf{Vorstufe mit Nachforderung}
+
+Nach der ersten Antwort prüft der Orchestrator, ob in der laufenden Runde mindestens ein Werkzeug aus einer festen Menge lesender Werkzeuge aufgerufen wurde. % core/session.py Z. 41--43 (_EVIDENCE_TOOLS)
+Fehlt ein solcher Aufruf, erhält der Agent einmalig die Nachforderung (Listing~\ref{lst:nachforderung}).
+
+\begin{lstlisting}[float=htbp, firstnumber=258, caption={Vorstufe mit einmaliger Nachforderung (\texttt{core/session.py}, Z.~258--269)}, label=lst:nachforderung]
+# Beleg-Gate (Stufe 0): Eine Antwort ohne einen einzigen gelesenen Wert oder
+# Quelltext ist nur eine Vermutung ueber das System. Der Agent bekommt EINE
+# Nachforderung, das Vorgehen fortzusetzen (abschaltbar mit BELEG_GATE=0).
+if _BELEG_GATE and not (self._tools_used(msgs[start + 1:]) & _EVIDENCE_TOOLS):
+    gate_log.append("[GATE] Antwort ohne gelesene Werte/Quelltext -> Nachforderung")
+    out2, steps2 = await self._invoke(agent, list(msgs) + [{"role": "user", "content": prompts.GATE_MSG}],
+                                      route, callbacks=callbacks)
+    total_steps += steps2
+    if out2 is not None:
+        msgs = out2["messages"]
+    else:
+        gate_log.append("[GATE] Schrittgrenze in der Nachforderung erreicht")
+\end{lstlisting}
+
+Die in Abschnitt~\ref{subsec:ta-absichern} offen gelassene Frage ist damit implizit entschieden. Nach der Nachforderung wird die Antwort ausgegeben, ohne erneut zu prüfen, ob nun gelesen wurde. Erreicht der Agent dabei die Obergrenze, wird sogar die ursprüngliche Antwort ausgegeben (Zeile~269). 
+
+\textbf{Obergrenze der Arbeitsschritte}
+
+Die Obergrenze aus NFA6 setzt die Rekursionsgrenze von LangGraph um. Sie zählt die Ausführungen der Knoten \code{model} und \code{tools}, sodass ein Arbeitsschritt zwei Graph-Schritte verbraucht. Voreingestellt sind 100 Graph-Schritte. Wird die Grenze erreicht, gibt der Orchestrator statt einer Antwort den Status \code{LIMIT} mit einer Begründung aus, die Zahl und häufigstes Werkzeug der Aufrufe nennt. % core/session.py Z. 183--250
+Bei einer Grenze von 60 endeten vor der Leistungsanalyse 15 von 51 Läufen so, überwiegend weil der Agent nach der belegten Antwort weitersuchte. Danach waren es 7 von 51, die sämtlich auf Fragen zur Konsistenz von Quelltext und Customizing entfielen. % [Perf] H4, H9, Abschn. 5 (TC3-Q1, TC3-Q3, TC4-Q5)
+Eine Teilantwort aus den bis dahin gelesenen Belegen ist vorbereitet, aber abgeschaltet. % session.py Z. 39, 228--244 (PARTIAL_ANSWER_ON_LIMIT) MUSS ich noch umsetzen!! TODO
+
+\textbf{Nicht umgesetzt}
+
+Die drei inhaltlichen Prüfstufen fehlen. Die Antwort wird weder zerlegt, noch werden Bezeichner auf Existenz oder Werte gegen das Gelesene geprüft. Die Enthaltung (FA6) ist damit kein Zustand eines Ablaufs. Deterministisch enthalten sich nur Schlüssel- und Merkmalsauflösung, im Übrigen verlangt der Prompt, fehlende Evidenz zu benennen. %TODO: Das muss ich zwingend noch prüfen ob das wirklich so ist, bzw was hier noch gemacht werden kann
+
+\textbf{Vorangegangene Ansätze}
+
+Im September bestand die Absicherung aus fest programmierten Prüfschleifen in LangGraph. Das Sprachmodell schlug die nächsten Tabellen vor, der Code entschied über Bindung und Bewertung. Jedes Feld musste im Data Dictionary existieren und je Tabelle wurde eine Wertprobe gelesen, andernfalls enthielt sich die Schleife. Gegen beobachtete Fehlläufe übernahm sie die Restfrage und die parallele Pfadverfolgung aus MURRE \cite{zhang_murre_2024}. Eine zweite Schleife las zusätzlich die Werte, nachdem die erste die inhaltlich unpassende Tabelle \code{T554X} gebunden hatte. % archive/baselines/grounding_loop.py, interpret_loop.py, Kopfkommentare
+Diese Schleifen kamen dem Entwurf aus Abschnitt~\ref{subsec:ta-absichern} am nächsten.
+
+Archiviert wurden sie, da sie ein geprüftes Teilschema, aber keine fachliche Antwort lieferten und Fragen zum Quelltext nicht bearbeiten konnten. Zudem lagen ihre deterministischen Teile ab Stand~4 als Werkzeuge vor, die der Agent für jede Frage aufrufen kann. % PRÜFEN [CR 06./12.11.]: Archivierungsgründe abgleichen; belegt in grounding_loop.py ("KEINE fachliche Antwort") und archive/run_tests.py ("Code-Pfad-Faelle werden NICHT ausgefuehrt")
+Mit der Archivierung ist die Prüfung vom Code in den Prompt gewandert. Dies widerspricht der Entscheidung aus Abschnitt~\ref{subsec:ta-absichern} und ist der größte Unterschied zwischen Zielentwurf und Prototyp. Die Schleifen liegen als Vergleichsbasis im Archiv, sind ohne Anpassung der Importpfade aber nicht lauffähig. %Ganz wichtig das hier zu prüfen warum das nicht drin ist.
+
+\subsection{Abweichung vom Standard ausweisen}
+\label{subsec:impl-abweichung}
+
+\textbf{Umgesetzt}
+
+Der Namensraum wird am Datenelement jedes Felds ausgewertet. Die Strukturabfrage kennzeichnet Felder, deren Datenelement mit Z, Y oder einem Schrägstrich beginnt. Das Kennzeichen erscheint auch in Suchtreffern und im Schemakorpus. % adt_server.py Z. 301--307
+Laut Kommentar misst es die Herkunft des Datenelements und nicht, ob ein Feld oder Eintrag eine Eigenentwicklung ist. Zudem gelten auch Namensräume der SAP, die mit einem Schrägstrich beginnen, als kundeneigen. Kundeneigene Objekte findet der Agent über die Objektsuche mit den Mustern \code{Z*} und \code{Y*}. Für Quelltexte vergleicht \code{compare_sources} zwei Objekte, etwa ein Standardprogramm und seine Kopie. Es liest Paket, Autor und Ursprungssystem beider Objekte und liefert die geänderten Zeilen und die nur einseitig vorhandenen Routinen.
+
+\textbf{Nicht umgesetzt}
+
+Der Abgleich mit dem ausgelieferten Referenzinhalt fehlt, sodass veränderte oder ergänzte Einträge in Tabellen der SAP nicht erkannt werden. Im Beispiel ist die Regelgruppe \code{ZAZUBI} nur über das Z ihres Werts als kundeneigen erkennbar, was nicht der Prototyp prüft, sondern gegebenenfalls das Sprachmodell. Ob der Referenzinhalt über die Datenvorschau lesbar ist, wurde nicht geprüft. % OFFEN aus Kap. 3.4.4 -- PRÜFEN, ob inzwischen geklärt
+Die Prüfung auf Widersprüche zwischen Quelltext und Customizing liegt nur als Vorgehensbaustein im Prompt vor. % prompts.py Z. 217--221
+Die Testfragen, die sie erfordern, erreichten auch nach der Leistungsanalyse überwiegend die Obergrenze, da der betroffene Quelltext unter zahlreichen generierten Includes lag. % [Perf] Abschn. 6, Punkt 1
+
+\section{Nutzerschnittstelle aus Sicht der Testenden}
+\label{sec:impl-ui}
+
+Nach der Anmeldung mit einem persönlichen Testzugang erscheint eine Begrüßung, deren Statuszeile Modell, Größe der Suchindizes und Zahl der Werkzeuge nennt. Zwei Befehle stehen bereit. \code{/neu} beginnt einen neuen Dialog, während der Agent sonst die letzten vier Runden mit den darin gelesenen Tabellen erhält (FA1). \code{/limit} setzt die Obergrenze, die auch in den Einstellungen mit den Stufen 60, 100 und 250 wählbar ist.
+
+Während der Bearbeitung zeigt eine Fortschrittskarte die laufende Tätigkeit, das verbrauchte Schrittbudget als Balken sowie Denkzyklen, Werkzeugaufrufe, Dauer und Tokens. Eine Nachforderung wird auf der Karte markiert. Darunter erscheint jeder Werkzeugaufruf als aufklappbarer Schritt mit Argumenten und Ergebnis. Nach der Antwort folgen drei weitere Schritte, über die sich die Antwort nachprüfen lässt. Das \emph{Protokoll} listet die Werkzeugaufrufe mit gekürzten Ergebnissen, die \emph{Verbindungspfade} zeigen die gelesenen Beziehungen zwischen Tabellen und die \emph{Belege} die gesendeten Abfragen je Tabelle. An der Obergrenze erscheint statt einer Antwort der Hinweis, dass keine belegte Antwort möglich war, mit Begründung und der Empfehlung, die Frage zu zerlegen.
+
+Eine Rückmeldung zu einer Antwort bietet die Oberfläche nicht, da Chainlit Bewertungen nur mit einer angebundenen Datenhaltung speichert. Die Testenden bewerten daher in einer eigenen Testvorlage (Abschnitt~\ref{subsec:eval-erfahrungen}). Ebenso fehlt ein Verlauf über Sitzungen, sodass ein Neuladen der Seite frühere Dialoge verwirft. % .chainlit/config.toml Z. 57--59; app_chainlit.py Z. 777
+
+\section{Abgleich mit dem Zielentwurf und Einschränkungen}
+\label{sec:impl-abgleich}
+
+Tabelle~\ref{tab:anf-abgleich} gleicht den Prototyp mit den Anforderungen aus Abschnitt~\ref{sec:ziele-anforderungen} ab. Als teilweise umgesetzt gilt eine Anforderung, wenn ein Teil fehlt oder nur über den Prompt verlangt wird.
+
+\begin{table}[htbp]
+\centering
+\caption{Stand der Anforderungen im Prototyp}
+\label{tab:anf-abgleich}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+\textbf{Anforderung} & \textbf{Stand} & \textbf{Umsetzung bzw. Lücke} & \textbf{Fundstelle} \\
+\midrule
+FA1 Anfrage & umgesetzt & Dialog mit Gedächtnis über vier Runden & \code{core/session.py} \\
+FA2 Erschließung & umgesetzt & drei Einstiege, Schema nie vollständig im Kontext & \code{adt_server.py} \\
+FA3 Zugriff & umgesetzt & Struktur, Werte, Quelltext mit Includes & \code{adt_server.py}, \code{code_tools.py} \\
+FA4 Auflösung & umgesetzt & Schlüssel über \code{DD05S}, Merkmale dreistufig; Rest der Namensheuristik & \code{ddic_relations.py}, \code{feature_decode.py} \\
+FA5 Belegpflicht & teilweise & Abfrage je Werkzeugaufruf, Zuordnung zur Aussage nur im Prompt & \code{core/session.py} \\
+FA6 Enthaltung & teilweise & deterministisch in zwei Werkzeugen, sonst Promptregel & \code{feature_decode.py} \\
+FA7 Abweichung & teilweise & Namensraum, Quelltextvergleich; kein Referenzabgleich & \code{code_tools.py} \\
+FA8 Dokumentationsbaustein & teilweise & fester Antwortaufbau, Belege nicht je Aussage & \code{core/prompts.py} \\
+\midrule
+NFA1 Nachvollziehbarkeit & teilweise & Protokoll und Belege in der Oberfläche, Ablage im Betrieb abgeschaltet & \code{core/trace.py} \\
+NFA2 Austauschbarkeit & umgesetzt & Modell und Anbindung per Konfiguration, im Oktober gewechselt & \code{core/llm.py} \\
+NFA3 Skalierbarkeit & teilweise & Index offline, Schema nie im Kontext; mehrere Tausend Tabellen nicht erprobt & \code{build_evs_corpus.py} \\
+NFA4 Reproduzierbarkeit & teilweise & Beziehungen, Schlüssel, Merkmale deterministisch; Werkzeugwahl durch das Modell & \code{ddic_relations.py} \\
+NFA5 Wissensquellen & umgesetzt & nur DDIC, IMG und Feldhilfe; Hinweise im Prompt entfernt & \code{core/prompts.py} \\
+NFA6 Begrenzter Aufwand & teilweise & Status \code{LIMIT}; zählt Graph-Schritte, durch Nutzende änderbar & \code{core/session.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Erschließen, Lesen und Auflösen sind damit wie im Entwurf umgesetzt, wobei die Auflösung deterministisch erfolgt. Absicherung und Ausweis der Abweichung sind dagegen nur teilweise umgesetzt, da ihre Prüfungen vom Sprachmodell statt vom Code erbracht werden.
+
+\textbf{Schwierigkeiten und Einschränkungen}
+
+Über diese Lücken hinaus weist der bereitgestellte Stand folgende bekannte Mängel auf, die in Kapitel~\ref{Evaluation} zu berücksichtigen sind:
+\begin{itemize}
+	\item \textbf{Fehler in der Beziehungsabfrage:} In \code{ddic_relations.py} fehlt der Import des Moduls \code{os}, das seit der Verdichtung der Ergebnisse verwendet wird. Jeder Aufruf von \code{explain_relations} endet daher mit einem Fehler. Dies wurde am Code nachvollzogen, die Auswirkung im Dialog ist an der Oberfläche zu prüfen. % ddic_relations.py Z. 22--24 (Importe), Z. 458 (os.environ); Behebung: "import os" ergänzen
+	\item \textbf{Nachforderung ohne zweite Prüfung:} Nach der Nachforderung wird nicht erneut geprüft. An der Obergrenze wird die ungeprüfte erste Antwort ausgegeben.
+	\item \textbf{Zählung der Obergrenze:} Gezählt werden Graph-Schritte statt Arbeitsschritte. Die Nachforderung erhält ein neues Budget. Über \code{/limit} sind zudem Werte bis 500 möglich.
+	\item \textbf{Stammdaten:} Ihr Ausschluss ist nicht technisch durchgesetzt, alle Anfragen laufen unter demselben technischen Benutzer.
+	\item \textbf{Beispiele in Werkzeugbeschreibungen:} Einige Beschreibungen nennen Objekte des durchgängigen Beispiels, etwa \code{WEBMO} in \code{T554S_WEB} und die Zuordnung von \code{SUBTY} zu \code{AWART}. Als Objekte des SAP-Standards verletzen sie NFA5 nicht, können aber die Testfälle zum Beispiel begünstigen. % adt_server.py Z. 519--522, 686--689, 1021--1022
+	\item \textbf{Sprache:} Schemakorpus und Tabellenkurztexte verwenden vorrangig englische Texte, während Anfragen und System deutsch sind.
+	\item \textbf{Protokolle und Konfiguration:} Ohne Ablage der Protokolle lassen sich die Anfragen der Testenden nicht nachträglich rekonstruieren. Fehlen die Umgebungsvariablen für Testzugänge und Signaturschlüssel, greift die Anwendung auf im Code hinterlegte Werte zurück. Das ältere Werkzeug \code{read_table_contents} gilt als lesend, liefert aber keine Belegabfrage. % app_chainlit.py Z. 34--35, 674--676 -- PRÜFEN: in der CF-Umgebung gesetzt (cf env)?
+\end{itemize}
+
+Für die Evaluation präzisiert dies die Bedingungen aus Tabelle~\ref{tab:bedingungen}. Bedingung~C entspricht dem bereitgestellten Stand mit Vorstufe und Belegabfragen, Bedingung~B entsteht durch Abschalten der Vorstufe. Die Differenz beider Bedingungen misst damit den Beitrag der Nachforderung und nicht den einer Prüfung im Code. % BELEG_GATE=0/1 (core/session.py Z. 38); Bedingungen A und D sind im Testläufer nicht als Modus vorhanden -- PRÜFEN vor der Durchführung (Kap. 5.1.2)

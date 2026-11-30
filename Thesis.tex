@@ -30,11 +30,31 @@
 \usepackage{amssymb}
 \usepackage{verbatim}              %für "Computerschrift"
 \usepackage{url}                   %für Websites
+\DeclareUrlCommand\code{\urlstyle{tt}} % NEU (24.11.): Bezeichner aus dem Quelltext (Unterstriche ohne Escape, Umbruch an _ . / -)
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
 \usepackage{parskip}               %Leerzeile statt Einrückung nach einem Absatz
 \usepackage{epstopdf}
 \usepackage{float}                 % NEU: für Gleitobjekte mit Option [H] (vorher Fehler 'Unknown float option H')
 \usepackage{booktabs}              % NEU: Linien in Tabellen (Vergleichs- und Zuordnungstabellen)
 \usepackage{array}                 % NEU: linksbündige Tabellenspalten (>{\raggedright\arraybackslash})
+\usepackage{listings}              % NEU (24.11.): Quelltextauszüge in Kap. 4
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  stringstyle=\color{black!75},
+  numbers=left, numberstyle=\tiny\color{black!60}, numbersep=6pt,
+  xleftmargin=2em, frame=tb, framesep=3pt,
+  breaklines=true, postbreak={\mbox{$\hookrightarrow$\space}},
+  columns=fullflexible, keepspaces=true, showstringspaces=false, tabsize=4,
+  captionpos=t, abovecaptionskip=3pt, belowskip=0.6\baselineskip,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1
+           {—}{{---}}1 {–}{{--}}1 {→}{{$\rightarrow$}}1
+}
+\renewcommand{\lstlistingname}{Listing}
+\renewcommand{\lstlistlistingname}{Listingverzeichnis}
+\captionsetup[lstlisting]{justification=raggedright,singlelinecheck=false} % NEU (24.11.): Listing-Überschriften ohne Blocksatz
 %\usepackage{natbib}
 \addtokomafont{sectioning}{\rmfamily}	%ändert die serifenlose Überschrift in Roman
 
@@ -132,6 +152,7 @@
   \setcounter{page}{1}    % Seitenzahlen werden ab Abbildungsverzeichnis durchnummeriert
   \listoffigures          % Abbildungsverzeichnis
   \listoftables           % NEU: Tabellenverzeichnis, da neue Tabellen hinzukommen
+  \lstlistoflistings      % NEU (24.11.): Listingverzeichnis für die Quelltextauszüge in Kap. 4
 
 \mainmatter
 
