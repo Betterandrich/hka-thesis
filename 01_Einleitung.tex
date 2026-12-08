@@ -94,26 +94,15 @@ Das Wort \glqq inwieweit\grqq{} verdeutlicht, dass die Forschungsfrage graduell 
 	\item[\textbf{TF1}] \textbf{Erschließen:} Inwieweit findet der Ansatz zu einer natürlichsprachlichen Anfrage die einschlägigen Customizing-Tabellen, ohne das vollständige Schema des Systems zu kennen?
 	\item[\textbf{TF2}] \textbf{Interpretieren:} Inwieweit überführt der Ansatz die gelesenen Werte in eine fachliche Aussage, die mit einer von Beratenden erläuterten und am System belegten Referenzantwort übereinstimmt?
 	\item[\textbf{TF3}] \textbf{Belegen:} Inwieweit bindet der Ansatz jede Aussage an die zugrunde liegende Tabellenzeile und unterlässt Aussagen ohne Beleg?
-	\item[\textbf{TF4}] \textbf{Abweichung ausweisen:} Inwieweit erkennt der Ansatz Abweichungen vom Herstellerstandard und deutet sie fachlich?
+	\item[\textbf{TF4}] \textbf{Abweichung ausweisen:} Inwieweit erkennt der Ansatz Abweichungen vom SAP-Standard und deutet sie fachlich?
 \end{enumerate}
-TF1 bezieht sich auf die Erschließung auf natürlichsprachliche Anfragen hin, TF2 auf die fachliche Bedeutung und TF3 auf die Belegbarkeit. TF4 folgt aus dem Begriff der individuellen Entwicklung, da jede individuelle Entwicklung eine Abweichung vom Herstellerstandard darstellt.
+TF1 bezieht sich auf die Erschließung auf natürlichsprachliche Anfragen hin, TF2 auf die fachliche Bedeutung und TF3 auf die Belegbarkeit. TF4 folgt aus dem Begriff der individuellen Entwicklung, da jede individuelle Entwicklung eine Abweichung vom SAP-Standard darstellt.
 
 Aus dieser Zerlegung ergibt sich, wie die Forschungsfrage beantwortet wird. Da jede Teilfrage einem Verarbeitungsschritt zugeordnet ist, lässt sich für jede ein eigenes Kriterium festlegen, das am Ergebnis dieses Schritts gemessen wird. Der Grad, in dem die Forschungsfrage beantwortet wird, ergibt sich damit aus den Ergebnissen der vier Teilfragen. Kapitel~\ref{Evaluation} beschreibt, wie diese Kriterien erhoben werden.
-% TODO S4 (Übergang TF -> Evaluation): erst ausformulieren, wenn das Evaluationsdesign in Kap. 5 final ist.
-%   - Kriterium je TF in einfachen Worten nennen (abgleichen mit Kriterientabelle Kap. 5)
-%   - Herkunft der Referenzantworten benennen (Testfall-Doku mmmake? von Beratenden erläutert und am System belegt? prüfen)
-%   - Begründung, warum keine Gesamtkennzahl (Fehler je Verarbeitungsschritt zuordenbar)
-%   - danach Evaluationsabsatz unten (Platzhalter [N]/[X]) überarbeiten
- 
-% VERSCHOBEN (03.11.): Evaluationsabsatz aus 1.4 hierher, damit 1.4 direkt zur Forschungsfrage überleitet
-% TODO S4: Absatz bewusst unverändert aus V5 übernommen; nach Durchführung der Evaluation überarbeiten (Prof: "Uc", "woher hast du die?", "Whd" an "Belegpflicht und Prüfung")
-Die Evaluation verbindet zwei Zugänge. Zunächst wird der Prototyp an [N] Testfragen mit einer am System geprüften Referenzantwort wiederholt ausgeführt. Dabei wird eine Variante mit Belegpflicht und Prüfung einer Variante gegenübergestellt, die zwar auf die Systemdaten zugreift, ihre Aussagen jedoch nicht absichert. Anschließend setzen [N] Beratende der mmmake GmbH das Werkzeug für eigene Fragen ein und bewerten die erhaltenen Antworten.
-% PLATZHALTER: Werte nach der Evaluation einsetzen, nicht zutreffende Schlussvariante streichen
-Der Ansatz findet die einschlägigen Customizing-Tabellen in [X] von [Y] Fällen. [X]\,\% der Aussagen stimmen mit der Referenzantwort überein. Auf eine Tabellenzeile rückführbar sind [X]\,\% der Aussagen. Gegenüber der Variante ohne Absicherung sinkt der Anteil unbelegter Aussagen von [X]\,\% auf [Y]\,\%.
-% Variante 1 (günstig):
-Dies lässt vermuten, dass die Bindung an erneut abfragbare Systemdaten die Belegbarkeit der Aussagen wesentlich verbessert. Die Grenze des Ansatzes liegt bei [fachlich mehrdeutigen Begriffen].
-% Variante 2 (ungünstig):
-Dies lässt vermuten, dass die Absicherung die Belegbarkeit der Aussagen gewährleistet. Die Qualität der Antworten hängt jedoch maßgeblich davon ab, ob die einschlägigen Tabellen gefunden werden. Die Erschließung bildet damit den Engpass des Ansatzes.
+% GEÄNDERT (08.12.): Evaluationsabsatz an die durchgeführte Evaluation (Kap. 5) angeglichen; Ergebnissätze nach Abschluss der manuellen Bewertung ergänzen
+Die Evaluation besteht aus drei Teilen. In technischen Läufen beantwortet der Prototyp 21 Testfragen, deren Referenzantworten überwiegend aus der Testfalldokumentation der mmmake GmbH stammen und am System geprüft sind. Jede Testfrage wird unter vier Bedingungen ausgeführt, die vom Sprachmodell ohne Systemzugriff bis zur Vorgabe der einschlägigen Tabellen reichen. Der Vergleich der Bedingungen zeigt, welchen Beitrag der Systemzugriff und welchen die Belegpflicht leisten. In einer Nutzerstudie setzen sechs Mitarbeitende der mmmake GmbH aus Beratung und Entwicklung den Prototyp für vorgegebene und eigene Fragen ein und bewerten die erhaltenen Antworten. Ergänzend werden Aufwand und Betriebsverhalten des Prototyps gemessen.
+
+Mit Systemzugriff erfüllt der Prototyp 81,6\,\% der fachlichen Kriterien aus der Testfalldokumentation, ohne Systemzugriff 13,8\,\%. Die Teilnehmenden der Nutzerstudie bewerten 38 von 40 Antworten als direkt im Projekt verwendbar. Den größten Einfluss auf die Qualität einer Antwort hat die Erschließung, da die Interpretation weitgehend gelingt, sobald die einschlägigen Tabellen gelesen sind. % PLATZHALTER: Satz zum Grad der Beantwortung (Stufen TF2 und TF3) nach Abschluss der manuellen Bewertung ergänzen
  
 % GEÄNDERT (03.11.) [E9]: gekürzt ("kürzen")
 \section{Aufbau der Arbeit}

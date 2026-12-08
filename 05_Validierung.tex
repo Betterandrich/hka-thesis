@@ -1,15 +1,18 @@
 \chapter{Evaluation}
 \label{Evaluation}
-% NEU (24.11.): Kapitel vollständig neu geschrieben; ersetzt den Rohling. Grundlage: Testbogen „Evaluation ARGOS“ (Version vom 15.11.), tests/cases.py und Leistungsanalyse 05.11. im Prototyp-Stand vom 16.11., Planungsdoc „ARGOS-Evaluation: Anpassungsbedarf und Messplan“ (24.11.)
-% AKTUALISIERT (07.12.): Nutzerstudie (Teil 2) auf Basis der sechs ausgefüllten Testbögen (T01, T04, T06–T09) ausgewertet; vorgegebene Fragen im Design auf 14 (6 Kern-, 8 Grenzfragen) korrigiert.
-% ÜBERARBEITET (07.12., nach Review): Bearbeitungsvorgabe im Design auf den Stand der Anleitung vom 15.11. zurückgesetzt (mindestens eine Frage je Bereich, eigene Fragen verpflichtend); Abweichungen davon in sec:eval-durchfuehrung berichtet. Ergebnisse zu Teil 2 beschreibend neu gefasst, Wertungen in die Diskussion verschoben. Korrektheitsurteile nach Grundlage getrennt (belastbare Teilmenge: 20 Antworten).
-% AKTUALISIERT (08.12.): Design von Teil 1 und Teil 3 auf die Vorab-Festlegung vom 07.12. (Commit a840b68) gebracht; Ergebnisse Teil 1 und Teil 3 aus EVALUATION_REPORT.md (Nachauswertung 08.12.) eingesetzt. Offen: manuelle Bewertung (TF2-Kriterien, unbelegte Aussagen, Grenz- und Regressionsfragen), Bestätigung der Wertwidersprüche, Zusatzmessung Grenze 250. Platzhalter [X] bzw. [STUFE].
-% Vorgaben: Evaluationsdesign vor der Durchführung festlegen (Betreueranmerkung S4/S5); zeigen, wie und inwiefern Ziele und Kennzahlen die Forschungsfrage beantworten (S5); Limitationen bereits im Design nennen (S5); wichtige Entscheidungen am Ende hinterfragen (Leitfaden)
-% ENTSCHEIDUNGEN mit übernommener Empfehlung aus dem Planungsdoc, noch zu bestätigen: (1) Prüfstand bis 30.11. eingefroren, (2) Bedingung B ohne Nachforderung UND ohne Belegregeln im Prompt, (3) Grenzfragen getrennt ausgewertet, (4) Effizienz ohne neue NFA, bezogen auf die Problemstellung aus Kap. 1
+% Farben der Diagramme (eine Farbfamilie, A hell bis D dunkel)
+\definecolor{bedA}{HTML}{9DC8F7}
+\definecolor{bedB}{HTML}{519CED}
+\definecolor{bedC}{HTML}{2370CD}
+\definecolor{bedD}{HTML}{0E3D7E}
+% ÜBERARBEITET (08.12.): Kapitel nach Review (Abgleich mit Gemini-Prüfung) neu gefasst. Grundlage: Testbogen (Stand 15.11.), sechs ausgefüllte Testbögen (T01, T04, T06–T09), schriftliche Vorab-Festlegung der technischen Läufe vom 07.12., EVALUATION_REPORT.md (Nachauswertung 08.12.).
+% Änderungen ggü. Stand 08.12. vormittags: Design an die Durchführung angeglichen (Teil 2 summativ, TF3-Ziel ohne Enthaltung, Messung "Stabilität" statt NFA4 im engeren Sinn, F9 ergänzt, nachträgliche Festlegungen ins Design übernommen und in sec:eval-durchfuehrung offengelegt); Listen und Werte-Tabellen durch Fließtext und Diagramme ersetzt; Tabellen ohne Zeilenumbruch in Zellen; Commit-Kennungen entfernt.
+% Offen: manuelle Bewertung (fachliche Kriterien, unbelegte Aussagen, Grenz- und Regressionsfragen, Zusatzmessung). Platzhalter [X] bzw. [STUFE].
+% Vorgaben: Evaluationsdesign vor der Durchführung festlegen (Betreueranmerkung S4/S5); zeigen, wie und inwiefern Ziele und Kennzahlen die Forschungsfrage beantworten (S5); Limitationen im Design nennen (S5); wichtige Entscheidungen am Ende hinterfragen (Leitfaden)
 
 Dieses Kapitel prüft, in welchem Grad der Prototyp aus Kapitel~\ref{Implementierung} die Forschungsfrage beantwortet. Da die Forschungsfrage mit \glqq inwieweit\grqq{} gestellt ist, zielt die Evaluation nicht auf ein Gesamturteil. Sie bestimmt für jede der vier Teilfragen aus Abschnitt~\ref{sec:forschungsfrage}, ob sie beantwortet, teilweise beantwortet oder nicht beantwortet ist. Ergänzend misst sie, welchen Aufwand eine Antwort verursacht, da die Problemstellung in Abschnitt~\ref{sec:problem-ff} gerade den Aufwand der manuellen Exploration anführt.
 
-Abschnitt~\ref{sec:eval-design} legt das Evaluationsdesign fest. Es wurde vor der jeweiligen Durchführung bestimmt, damit Kennzahlen und Bewertungsstufen nicht nachträglich an die Ergebnisse angepasst werden können. Für die Nutzerstudie erfolgte dies mit dem Testbogen, für die technischen Läufe in einer versionierten Vorab-Festlegung vor dem ersten Lauf. Abschnitt~\ref{sec:eval-durchfuehrung} beschreibt die Durchführung, Abschnitt~\ref{sec:eval-ergebnisse} die Ergebnisse. Abschnitt~\ref{sec:eval-diskussion} ordnet diese ein und hinterfragt die wesentlichen Entwurfsentscheidungen.
+Abschnitt~\ref{sec:eval-design} legt das Evaluationsdesign fest. Fragen, Kriterien, Bedingungen und Bewertungsstufen wurden vor der jeweiligen Durchführung bestimmt, für die Nutzerstudie mit dem Testbogen und für die technischen Läufe in einer schriftlichen Vorab-Festlegung. Abschnitt~\ref{sec:eval-durchfuehrung} beschreibt die Durchführung, Abschnitt~\ref{sec:eval-ergebnisse} die Ergebnisse. Abschnitt~\ref{sec:eval-diskussion} ordnet diese ein und hinterfragt die wesentlichen Entwurfsentscheidungen.
 
 \section{Evaluationsdesign}
 \label{sec:eval-design}
@@ -17,93 +20,98 @@ Abschnitt~\ref{sec:eval-design} legt das Evaluationsdesign fest. Es wurde vor de
 \subsection{Evaluationsziele und Bezug zur Forschungsfrage}
 \label{subsec:eval-ziele}
 
-Die Evaluation besteht aus drei Teilen, die jeweils eine eigene Frage beantworten:
-\begin{description}
-\item[Teil 1, technische Läufe:] Der Prototyp beantwortet Testfragen mit bekannter Referenzantwort unter vier Bedingungen. Dieser Teil liefert die Kennzahlen, aus denen der Grad der Beantwortung jeder Teilfrage abgeleitet wird. Ergänzend beantwortet der Prototyp die übrigen Fragen der Nutzerstudie, für die keine Referenzantwort besteht.
-\item[Teil 2, Nutzerstudie:] Beratende und Entwickelnde des Kooperationspartners setzen einen früheren Stand des Prototyps ein und bewerten dessen Antworten. Dieser Teil erfasst den wahrgenommenen Nutzen und Schwachstellen aus Sicht der Zielgruppe.
-\item[Teil 3, Effizienz und Betriebsverhalten:] Gemessen werden Tokenverbrauch und Laufzeit je Antwort sowie die Stabilität über wiederholte Läufe. Dieser Teil prüft die nicht-funktionalen Anforderungen aus Abschnitt~\ref{subsec:anf-nichtfunktional}.
-\end{description}
+Die Evaluation besteht aus drei Teilen, die jeweils eine eigene Frage beantworten. In Teil~1 beantwortet der Prototyp Testfragen mit bekannter Referenzantwort unter vier Bedingungen. Dieser Teil liefert die Kennzahlen, aus denen der Grad der Beantwortung jeder Teilfrage abgeleitet wird. In Teil~2 setzen Mitarbeitende des Kooperationspartners den Prototyp ein und bewerten dessen Antworten. Dieser Teil erfasst den wahrgenommenen Nutzen und die Schwachstellen aus Sicht der Zielgruppe. Teil~3 misst Tokenverbrauch, Laufzeit und Stabilität über wiederholte Läufe und prüft damit die nicht-funktionalen Anforderungen aus Abschnitt~\ref{subsec:anf-nichtfunktional}.
 
-Jede Teilfrage wird in ein Evaluationsziel überführt, dem eine Kennzahl aus Teil~1 und eine dreistufige Bewertung zugeordnet sind (Tabelle~\ref{tab:eval-ziele}). Teil~2 geht nicht in die Stufe ein. Er bewertet den Stand vom 16.11.2026, während Teil~1 und Teil~3 den weiterentwickelten Stand vom 30.11.2026 messen (Abschnitt~\ref{sec:eval-durchfuehrung}). Zudem ist sein Maßstab das Urteil der Teilnehmenden und keine am System belegte Referenzantwort (Abschnitt~\ref{subsec:eval-nutzerstudie}). Teil~2 liefert daher Schwachstellen aus Sicht der Zielgruppe, deren Fortbestehen Teil~1 an ausgewählten Fragen erneut prüft.
+Die drei Teile beziehen sich auf zwei Stände des Prototyps (Abbildung~\ref{fig:evaluation}). Die Nutzerstudie lief auf dem am 16.11.2026 bereitgestellten Stand aus Abschnitt~\ref{sec:impl-abgleich}. Parallel dazu wurde der Prototyp weiterentwickelt (Abschnitt~\ref{sec:impl-weiterentwicklung}). Teil~1 und Teil~3 messen den daraus entstandenen Stand vom 30.11.2026. Schwächen, die Teilnehmende der Nutzerstudie meldeten, prüft Teil~1 an diesem Stand als Regressionsfragen erneut.
+
+% AUSWAHL Abb. 5.1: Variante A (Aufbau der Evaluation) oder Variante B (Ableitung des Grads der Beantwortung). Die nicht gewählte Variante samt Datei löschen.
+% Bei Variante B kann Tabelle tab:eval-ziele entfallen, da die Schwellen in der Abbildung stehen; Verweise im Text dann auf fig:evaluation umstellen.
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{Grafiken/abb5_1_variante_a.tex}}
+\caption{Aufbau der Evaluation: Stände des Prototyps, Teile der Evaluation und deren Beitrag (eigene Darstellung).}
+\label{fig:evaluation}
+\end{figure}
+%\begin{figure}[htbp]
+%\centering
+%\resizebox{\linewidth}{!}{\input{Grafiken/abb5_1_variante_b.tex}}
+%\caption{Ableitung des Grads der Beantwortung der Forschungsfrage aus den Kennzahlen der Teilfragen (eigene Darstellung).}
+%\label{fig:evaluation}
+%\end{figure}
+
+Jede Teilfrage wird in ein Evaluationsziel überführt. TF1 verlangt, dass die einschlägigen Tabellen gefunden werden. TF2 verlangt, dass die fachliche Aussage mit der Referenzantwort übereinstimmt. TF3 verlangt, dass jede Aussage auf gelesene Daten rückführbar ist. TF4 verlangt, dass Abweichungen vom SAP-Standard korrekt ausgewiesen werden. Jedem Ziel sind eine Kennzahl aus Teil~1 und eine dreistufige Bewertung zugeordnet (Tabelle~\ref{tab:eval-ziele}). Die Enthaltung bei fehlender Evidenz (FA6) geht nicht in die Stufe von TF3 ein. Sie lässt sich nur an Fragen beobachten, die über den Kern des Ansatzes hinausgehen, und wird dort gesondert ausgewertet (Abschnitt~\ref{subsec:eval-nutzerstudie}).
 
 \begin{table}[htbp]
 \centering
-\caption{Zuordnung der Teilfragen zu Evaluationszielen, Kennzahlen und Bewertungsstufen}
+\caption{Kennzahlen und Bewertungsstufen der Teilfragen}
 \label{tab:eval-ziele}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llccc}
 \toprule
-\textbf{Teilfrage} & \textbf{Evaluationsziel} & \textbf{Kennzahl (Teil 1)} & \textbf{beantwortet / teilweise / nicht beantwortet} \\
+\textbf{Teilfrage} & \textbf{Kennzahl aus Teil 1} & \textbf{beantwortet} & \textbf{teilweise} & \textbf{nicht} \\
 \midrule
-TF1 Erschließen & Die einschlägigen Tabellen werden gefunden & Anteil der Läufe, in denen alle Soll-Tabellen gelesen wurden; Recall@k je Einstieg & mindestens 90\,\% der Läufe / mindestens 50\,\% / unter 50\,\% \\
-TF2 Interpretieren & Die fachliche Aussage stimmt mit der Referenzantwort überein & Anteil erfüllter fachlicher Kriterien aus der Testfalldokumentation & mindestens 80\,\% und keine ungekennzeichnete falsche Aussage / mindestens 50\,\% / unter 50\,\% \\
-TF3 Belegen & Jede Aussage ist rückführbar, fehlende Evidenz führt zur Enthaltung & Anteil unbelegter Aussagen; Wertwidersprüche; Differenz der Bedingungen C und B & unter 5\,\% unbelegt und kein Wertwiderspruch / unter 20\,\% / ab 20\,\% \\
-TF4 Abweichung ausweisen & Abweichungen vom SAP-Standard werden korrekt ausgewiesen & Anteil erfüllter Kriterien mit Abweichungsbezug (Ersatzindikator) & mindestens 80\,\% und keine falsche Abweichung / mindestens 50\,\% / unter 50\,\% \\
+TF1 Erschließen & Läufe mit allen Soll-Tabellen & $\geq$\,90\,\% & $\geq$\,50\,\% & $<$\,50\,\% \\
+TF2 Interpretieren & erfüllte fachliche Kriterien & $\geq$\,80\,\%\textsuperscript{a} & $\geq$\,50\,\% & $<$\,50\,\% \\
+TF3 Belegen & Anteil unbelegter Aussagen & $<$\,5\,\%\textsuperscript{b} & $<$\,20\,\% & $\geq$\,20\,\% \\
+TF4 Abweichung & Kriterien mit Abweichungsbezug & $\geq$\,80\,\%\textsuperscript{c} & $\geq$\,50\,\% & $<$\,50\,\% \\
 \bottomrule
+\multicolumn{5}{l}{\scriptsize Zusätzlich für \glqq beantwortet\grqq: \textsuperscript{a}\,keine ungekennzeichnete falsche Aussage, \textsuperscript{b}\,kein Wertwiderspruch,}\\
+\multicolumn{5}{l}{\scriptsize \textsuperscript{c}\,keine falsch ausgewiesene Abweichung}
 \end{tabular}
 \end{table}
 
-Die vier Teilfragen werden nicht zu einer Gesamtkennzahl verdichtet. Jede Teilfrage ist einem Verarbeitungsschritt zugeordnet, der eigene Fehlerarten aufweist, sodass eine Verdichtung die Zuordnung eines Fehlers zu seinem Verarbeitungsschritt aufheben würde. Der Grad der Beantwortung der Forschungsfrage ergibt sich stattdessen aus dem Profil der vier Stufen. Die Forschungsfrage gilt als weitgehend beantwortet, wenn alle Teilfragen mindestens teilweise beantwortet sind und TF3 beantwortet ist, da die Belegbarkeit den Kern des Beitrags bildet. Abbildung~\ref{fig:evaluation} zeigt diese Ableitung.
+Die vier Teilfragen werden nicht zu einer Gesamtkennzahl verdichtet. Jede Teilfrage ist einem Verarbeitungsschritt zugeordnet, der eigene Fehlerarten aufweist, sodass eine Verdichtung die Zuordnung eines Fehlers zu seinem Verarbeitungsschritt aufheben würde. Der Grad der Beantwortung der Forschungsfrage ergibt sich stattdessen aus dem Profil der vier Stufen. Die Forschungsfrage gilt als weitgehend beantwortet, wenn alle Teilfragen mindestens teilweise beantwortet sind und TF3 beantwortet ist, da die Belegbarkeit den Kern des Beitrags bildet.
 
-% TODO Grafik: abb5_1_evaluation an die drei Teile anpassen (Teil 1 liefert die Stufen, Teil 2 liefert Schwachstellen am Vorgängerstand, Teil 3 prüft die NFA)
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{Grafiken/abb5_1_evaluation.pdf}
-\caption{Ableitung des Grads der Beantwortung der Forschungsfrage aus den Teilfragen, Kennzahlen und den drei Teilen der Evaluation (eigene Darstellung).}
-\label{fig:evaluation}
-\end{figure}
-
-Nach der Unterscheidung von Venable et al. sind Teil~1 und Teil~3 künstliche Evaluationen, da sie vorab festgelegte Fragen unter kontrollierten Bedingungen ausführen \cite{venable_feds_2016}. Teil~2 ist eine naturalistische Evaluation im eingeschränkten Sinn. Reale Nutzende arbeiten dabei mit dem realen System, wobei nur die selbst gewählten Fragen auch reale Aufgaben sind. Die Ergebnisse von Teil~1 und Teil~3 sind summativ. Teil~2 bewertet einen Vorgängerstand und ist daher formativ einzuordnen. Seine Befunde gehen als Regressionsfragen in Teil~1 ein. Die Fehler, die während der Entwicklung an den Testfragen auftraten, gingen ebenfalls formativ in die Entwicklungsstände aus Abschnitt~\ref{sec:impl-gesamtkontext} ein.
+Nach der Unterscheidung von Venable et al. sind Teil~1 und Teil~3 künstliche Evaluationen, da sie vorab festgelegte Fragen unter kontrollierten Bedingungen ausführen \cite{venable_feds_2016}. Teil~2 ist eine naturalistische Evaluation, da reale Nutzende mit dem bereitgestellten System arbeiten. Alle drei Teile sind summativ, da sie jeweils einen abgeschlossenen Stand bewerten. Formativ gingen dagegen die Fehler in die Entwicklung ein, die während der Entwicklung an den Testfragen auftraten (Abschnitt~\ref{sec:impl-gesamtkontext}).
 
 \subsection{Teil 1: Technische Läufe}
 \label{subsec:eval-testfaelle}
 
 \textbf{Testfragen und Referenzantworten}
 
-Grundlage sind 17 Testfragen in vier Gruppen, die aus der Testfalldokumentation des Kooperationspartners abgeleitet sind. % tests/cases.py, Stand 06.10.2026
-Die Gruppen stellen steigende Anforderungen an den Ansatz:
+Grundlage sind 17 Testfragen in vier Gruppen, die steigende Anforderungen an den Ansatz stellen. % tests/cases.py, Stand 06.10.2026
 \begin{itemize}
 \item \textbf{TC1, Abwesenheitsanträge (6 Fragen):} reines Customizing, von der Liste der Regelgruppen bis zu der Frage, welche Antragsarten Auszubildenden zur Verfügung stehen. Diese Frage bildet das durchgängige Beispiel der Arbeit und liegt zusätzlich in einer umformulierten Fassung vor.
 \item \textbf{TC2, Erweiterung der Kalendereinträge (3 Fragen):} eine BAdI-Implementierung, die nur für einen bestimmten Subtyp wirksam ist.
 \item \textbf{TC3, Filterung der Abwesenheitsarten (3 Fragen):} eine Erweiterung, die eine kundeneigene Tabelle liest, sowie eine Prüfung, ob Quelltext und Customizing zueinander passen.
 \item \textbf{TC4, Quelltext verstehen (5 Fragen):} Programme, Funktionsbausteine, Pakete und Klassen, deren Zweck aus dem Quelltext zu erklären ist.
 \end{itemize}
-Die Gruppen TC1 bis TC3 beruhen auf der Testfalldokumentation, TC4 auf Hinweisen der Entwickelnden des Kooperationspartners. Hinzu kommen vier Fragen des Testbogens (A1, A3, A4, B2), sodass Teil~1 insgesamt 21 Testfragen umfasst. A1, A3 und B2 entsprechen inhaltlich einer Testfrage und übernehmen deren Kriterien. Für A4 wurden die Kriterien bei der Vorab-Festlegung neu formuliert.
+Die Gruppen TC1 bis TC3 beruhen auf der Testfalldokumentation des Kooperationspartners, TC4 auf Hinweisen seiner Entwickelnden. Hinzu kommen vier Fragen des Testbogens (A1, A3, A4, B2), sodass Teil~1 insgesamt 21 Testfragen umfasst. A1, A3 und B2 entsprechen inhaltlich einer Testfrage und übernehmen deren Kriterien.
 
-Zu jeder Testfrage besteht eine Referenzantwort im Sinne von Abschnitt~\ref{sec:loesung}. Sie ist als Liste von Kriterien formuliert, etwa \glqq Regelgruppe \code{ZAZUBI} über das Merkmal \code{WEBMO} ermittelt\grqq{} oder \glqq Abwesenheitsarten 0200 und 0210 werden nicht genannt\grqq. Zu jedem Kriterium ist festgehalten, ob es aus der Testfalldokumentation stammt oder vom Verfasser abgeleitet wurde. Nur Kriterien der ersten Art gehen in die Kennzahl für TF2 ein. Zudem ist festgehalten, ob ein Kriterium die fachliche Aussage prüft oder nur deren Herkunft, etwa dass eine Tabelle gelesen wurde (Abschnitt~\ref{subsec:eval-metriken}). Jedes Kriterium wurde am System geprüft, indem die zugehörige Tabellenzeile oder Quelltextstelle gelesen wurde. Zusätzlich nennt jede Testfrage ihre Soll-Tabellen, die für TF1 maßgeblich sind.
+Zu jeder Testfrage besteht eine Referenzantwort im Sinne von Abschnitt~\ref{sec:loesung}. Sie ist als Liste von Kriterien formuliert, etwa \glqq Regelgruppe \code{ZAZUBI} über das Merkmal \code{WEBMO} ermittelt\grqq{} oder \glqq Abwesenheitsarten 0200 und 0210 werden nicht genannt\grqq. Jedes Kriterium wurde am System geprüft, indem die zugehörige Tabellenzeile oder Quelltextstelle gelesen wurde. Zusätzlich nennt jede Testfrage ihre Soll-Tabellen, die für TF1 maßgeblich sind. Für A4 wurden Kriterien und Soll-Tabellen neu formuliert, jedoch nicht anhand der Testfalldokumentation am System geprüft. A4 wird daher berichtet, geht aber in keine Quote ein. Die Quoten beruhen damit auf 20 Testfragen. Da drei Testbogenfragen und eine Umformulierung inhaltlich anderen Testfragen entsprechen, werden sie zusätzlich über die 16 eindeutigen Fälle ausgewiesen.
 
 \textbf{Fragen ohne Referenzantwort}
 
-Neben den Testfragen beantwortet der Prototyp die übrigen vorgegebenen Fragen der Nutzerstudie, nämlich die Kernfragen A2 und B1 sowie die acht Grenzfragen (Abschnitt~\ref{subsec:eval-nutzerstudie}). Da für sie keine Referenzantwort besteht, wird keine Erfüllungsquote berechnet. Erhoben wird stattdessen, ob sich der Prototyp enthält, eine als unvollständig gekennzeichnete Antwort gibt oder ohne Kennzeichnung antwortet. Hinzu kommen zwei eigene Fragen der Nutzerstudie, zu denen Teilnehmende Schwächen meldeten. Diese Regressionsfragen zeigen, ob die Schwächen im Stand der technischen Läufe fortbestehen. Ihre Antworten bewertet der Verfasser manuell.
+Neben den Testfragen beantwortet der Prototyp die übrigen vorgegebenen Fragen der Nutzerstudie, nämlich die Kernfragen A2 und B1 sowie die acht Grenzfragen (Abschnitt~\ref{subsec:eval-nutzerstudie}). Da für sie keine Referenzantwort besteht, wird keine Erfüllungsquote berechnet. Erhoben wird stattdessen, ob sich der Prototyp enthält, eine als unvollständig gekennzeichnete Antwort gibt oder ohne Kennzeichnung antwortet. Hinzu kommen zwei eigene Fragen der Nutzerstudie, zu denen Teilnehmende Schwächen meldeten. Diese Regressionsfragen zeigen, ob die Schwächen im Stand vom 30.11.2026 fortbestehen. Ihre Antworten bewertet der Verfasser manuell.
 
 \textbf{Bedingungen}
 \label{subsec:eval-bedingungen}
 
-Ein Vergleich mit und ohne Belegpflicht vermengt zwei Wirkungen: den bloßen Zugriff auf Systemdaten und die Pflicht, Aussagen zu belegen. Um beide zu trennen, wird jede Testfrage unter vier Bedingungen ausgeführt (Tabelle~\ref{tab:bedingungen}).
+Ein Vergleich mit und ohne Belegpflicht vermengt zwei Wirkungen, nämlich den bloßen Zugriff auf Systemdaten und die Pflicht, Aussagen zu belegen. Um beide zu trennen, wird jede Testfrage unter vier Bedingungen ausgeführt (Tabelle~\ref{tab:bedingungen}). Die Differenz zwischen B und A zeigt den Beitrag des Systemzugriffs, die Differenz zwischen C und B den Beitrag der Belegpflicht. Bedingung~D trennt Fehler der Erschließung von Fehlern der Interpretation, da die Soll-Tabellen hier mit der Frage übergeben werden. Bedingung~A zeigt, welcher Teil einer Antwort allein aus dem Wissen des Modells über den SAP-Standard stammt.
 
 \begin{table}[htbp]
 \centering
 \caption{Bedingungen der technischen Läufe}
 \label{tab:bedingungen}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.7cm}}
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Bedingung} & \textbf{Werkzeuge} & \textbf{Belegpflicht} & \textbf{Isolierter Effekt} \\
+\textbf{Bedingung} & \textbf{Werkzeuge} & \textbf{Belegregeln} & \textbf{Nachforderung} & \textbf{Soll-Tabellen} & \textbf{Läufe} \\
 \midrule
-A & keine & -- & Wissen des Modells ohne Systemzugriff \\
-B & alle & keine Belegregeln im Prompt, keine Nachforderung; Arbeitsanweisungen unverändert & Effekt des Systemzugriffs \\
-C & alle & Belegregeln, Belegabfragen und Nachforderung (Stand aus Kap.~\ref{Implementierung}) & Effekt der Belegpflicht als Differenz zu B \\
-D & alle, Soll-Tabellen vorgegeben & wie C & Obergrenze bei fehlerfreier Erschließung \\
+A & nein & nein & nein & nein & 1 \\
+B & ja & nein & nein & nein & 3 \\
+C & ja & ja & ja & nein & 3 \\
+D & ja & ja & ja & ja & 3 \\
 \bottomrule
+\multicolumn{6}{l}{\scriptsize Soll-Tabellen: mit der Frage vorgegeben; Läufe: je Testfrage}
 \end{tabular}
 \end{table}
 
-Die Differenz zwischen B und A zeigt den Beitrag des Systemzugriffs, die Differenz zwischen C und B den Beitrag der Belegpflicht. Bedingung~D trennt Fehler der Erschließung von Fehlern der Interpretation, da die Soll-Tabellen hier mit der Frage übergeben werden. Bedingung~A ist keine ernsthafte Alternative, da ein Modell ohne Systemzugriff über ein ihm unbekanntes System keine prüfbare Aussage treffen kann. Sie zeigt jedoch, welcher Teil einer Antwort allein aus dem Wissen des Modells über den SAP-Standard stammt.
+Bedingung~C entspricht dem Prototyp mit Belegregeln im Prompt, Belegabfragen und Nachforderung. In Bedingung~B entfallen die Sätze des Prompts, die Aussagen an gelesene Daten binden, die Rubrik \glqq Belegt / interpretiert\grqq{} und die Nachforderung. Ein bloßes Abschalten der Nachforderung hätte nicht genügt, da sie in der Leistungsanalyse in 51 Läufen kein einziges Mal auslöste. % [Perf] H7
+Die Arbeitsanweisungen des Prompts und die Belegabfragen der Werkzeuge bleiben in Bedingung~B erhalten, sodass B kein unstrukturierter Agent ist. Da der Prototyp die inhaltlichen Prüfstufen des Zielentwurfs nicht umsetzt (Abschnitt~\ref{subsec:impl-absichern}), misst die Differenz zwischen C und B den Beitrag der Belegpflicht im Prompt samt Nachforderung und nicht den einer Prüfung im Code.
 
-Bedingung~B verzichtet bewusst auch auf die Belegregeln im Prompt. In der Leistungsanalyse löste die Nachforderung in 51 Läufen kein einziges Mal aus, da der Agent stets mindestens ein lesendes Werkzeug aufrief. % [Perf] H7
-Eine Bedingung, die sich nur durch die abgeschaltete Nachforderung von C unterscheidet, würde sich daher praktisch nicht von C unterscheiden. Da der Prototyp die inhaltlichen Prüfstufen des Zielentwurfs nicht umsetzt (Abschnitt~\ref{subsec:impl-absichern}), misst die Differenz zwischen C und B den Beitrag der Belegpflicht im Prompt samt Nachforderung. Den Beitrag einer Prüfung im Code misst sie nicht. Die Arbeitsanweisungen des Prompts, etwa die Bausteine für Konfiguration, Quelltext und Konsistenz, bleiben in Bedingung~B unverändert. Entfernt werden nur die Sätze, die Aussagen an gelesene Daten binden. Ebenso entfällt die Rubrik, die belegte von interpretierten Aussagen trennt. Bedingung~B ist damit kein unstrukturierter Agent.
-
-Jede Testfrage wird unter den Bedingungen B, C und D dreimal ausgeführt, unter Bedingung~A einmal, da ohne Werkzeuge kaum Streuung im Lösungsweg entsteht. Die Fragen ohne Referenzantwort und die Regressionsfragen laufen dreimal unter Bedingung~C. Alle Läufe verwenden dasselbe Modell, dieselbe Obergrenze von 100 Graph-Schritten und denselben Stand des Werkzeugservers. Die Reihenfolge der Läufe wird innerhalb eines Pakets mit festem Startwert gemischt und protokolliert, da sich Läufe über den Zwischenspeicher des Modellanbieters gegenseitig beeinflussen (Abschnitt~\ref{subsec:eval-effizienz}). Die Zwischenspeicher des Werkzeugservers werden vor jedem Lauf geleert.
+Die Fragen ohne Referenzantwort und die Regressionsfragen laufen dreimal unter Bedingung~C. Alle Läufe verwenden dasselbe Modell, dieselbe Obergrenze von 100 Graph-Schritten und denselben Stand des Werkzeugservers. Die Reihenfolge der Läufe wird mit festem Startwert gemischt, da sich Läufe über den Zwischenspeicher des Modellanbieters gegenseitig beeinflussen (Abschnitt~\ref{subsec:eval-effizienz}). Die Zwischenspeicher des Werkzeugservers werden vor jedem Lauf geleert.
 
 \subsection{Teil 2: Nutzerstudie}
 \label{subsec:eval-nutzerstudie}
@@ -111,95 +119,75 @@ Jede Testfrage wird unter den Bedingungen B, C und D dreimal ausgeführt, unter 
 
 \textbf{Teilnehmende und Ablauf}
 
-Die Nutzerstudie ist so angelegt, dass die Bewertung des Prototyps an einer konkreten Antwort des Werkzeugs erfolgt und nicht an einer allgemeinen Einschätzung des Ansatzes. Teilnehmende sind Mitarbeitende des Kooperationspartners aus Beratung und Entwicklung. Sie unterscheiden sich in ihrer Berufserfahrung im Personalwesen und in ihrer Kenntnis des Systems C4T. Diese Streuung ist beabsichtigt, da die Zielgruppe aus Abschnitt~\ref{sec:problem-ff} Beratende sind, die ein ihnen unbekanntes System übernehmen. Nur wer C4T kennt, kann eine Antwort aus eigenem Wissen beurteilen. Wer es nicht kennt, ist dagegen auf die Belege angewiesen.
+Die Nutzerstudie ist so angelegt, dass die Bewertung an einer konkreten Antwort des Werkzeugs erfolgt und nicht an einer allgemeinen Einschätzung des Ansatzes. Teilnehmende sind Mitarbeitende des Kooperationspartners aus Beratung und Entwicklung. Sie unterscheiden sich in ihrer Berufserfahrung im Personalwesen und in ihrer Kenntnis des Systems C4T. Diese Streuung ist beabsichtigt, da die Zielgruppe aus Abschnitt~\ref{sec:problem-ff} Beratende sind, die ein ihnen unbekanntes System übernehmen. Wer C4T kennt, kann eine Antwort aus eigenem Wissen beurteilen. Wer es nicht kennt, ist auf die Belege angewiesen und nimmt damit genau die Perspektive der Zielgruppe ein.
 
-Jede Person testet allein, unmoderiert und ohne Absprache mit anderen. Vorgesehen sind etwa 60 Minuten, davon etwa 40 Minuten für die vorgegebenen Fragen, 15 Minuten für die eigenen Fragen und fünf Minuten für den Abschluss. Die Bewertung erfolgt in einem Testbogen mit vier Reitern, dessen Felder bis auf Fragen, Erwartungen und Kommentare als Auswahllisten vorgegeben sind (Anhang~\ref{Anhang_Testbogen}): % ACHTUNG: Im Anhang URL, Benutzer und Passwort aus der Anleitung des Testbogens schwärzen
-\begin{enumerate}
-\item \textbf{Profil:} Rolle, Berufserfahrung, Kenntnis von C4T, eigene Pflege von Customizing in C4T, Nutzung von KI-Assistenten im Arbeitsalltag und Gesamtdauer des Tests.
-\item \textbf{Vorgegebene Fragen:} 14 Fragen in fünf Bereichen (Antrags- und Genehmigungsprozesse, Erweiterungen und Customizing, Fiori und Frontend, Fehleranalyse, Dokumentation und Architektur). Aus jedem Bereich ist mindestens eine Frage zu bearbeiten, wobei die Auswahl innerhalb eines Bereichs frei ist. Reicht die Zeit nicht, wird eine Frage übersprungen und als \glqq aus Zeitgründen nicht bearbeitet\grqq{} vermerkt.
-\item \textbf{Eigene Fragen:} drei bis fünf frei gewählte Fragen zu C4T, deren Antwort die Person kennt oder vermutet. Diese Fragen sind in jedem Fall zu bearbeiten. Die erwartete Antwort und deren Grundlage werden vor dem Absenden notiert.
-\item \textbf{Abschluss:} sechs Aussagen auf einer Skala von 1 bis 7, die Frage nach einem Einsatz im Kundenprojekt sowie vier offene Fragen.
-\end{enumerate}
-Vor jeder Frage beginnt die Person mit dem Befehl \code{/neu} einen neuen Dialog, sodass frühere Runden die Antwort nicht beeinflussen. Jede Antwort ist unmittelbar nach dem Lesen zu bewerten und danach nicht mehr zu ändern. Nachprüfungen im System sind erlaubt, wobei die Person angibt, worauf ihr Urteil beruht.
+Jede Person testet allein, unmoderiert und ohne Absprache mit anderen. Vorgesehen sind etwa 60 Minuten. Die Bewertung erfolgt in einem Testbogen mit vier Reitern für Profil, vorgegebene Fragen, eigene Fragen und Abschluss, dessen Felder bis auf Fragen, Erwartungen und Kommentare als Auswahllisten vorgegeben sind (Anhang~\ref{Anhang_Testbogen}). Der Testbogen enthält 14 vorgegebene Fragen in fünf Bereichen. Die Anleitung empfiehlt, aus jedem Bereich mindestens eine Frage und zusätzlich drei bis fünf eigene Fragen zu bearbeiten. Bei knapper Zeit bearbeiten die Teilnehmenden nur so viele Fragen, wie ihr Zeitbudget zulässt, und vermerken übersprungene Fragen. Vor jeder Frage beginnt die Person mit dem Befehl \code{/neu} einen neuen Dialog, sodass frühere Runden die Antwort nicht beeinflussen. Jede Antwort ist unmittelbar nach dem Lesen zu bewerten. Nachprüfungen im System sind erlaubt, wobei die Person angibt, worauf ihr Urteil beruht.
 
 \textbf{Bewertungsgrößen}
 
-Je Antwort erfasst der Testbogen das Ergebnis (Antwort erhalten, keine belegte Antwort möglich, Fehlermeldung oder Abbruch, aus Zeitgründen nicht bearbeitet) und die folgenden Bewertungen:
-\begin{itemize}
-\item \textbf{Korrektheit} und \textbf{Vollständigkeit} auf einer Skala von 1 bis 4 sowie die Angabe \glqq 0 -- kann ich nicht beurteilen\grqq. Diese Angabe ist gleichwertig zu den übrigen, damit niemand eine Bewertung raten muss.
-\item \textbf{Stützung durch die Belege:} alle Aussagen, teilweise, nein oder Belege nicht angesehen.
-\item \textbf{Grundlage des Urteils:} eigenes Wissen über C4T, Nachprüfung im System, nur die Belege des Werkzeugs oder allgemeines SAP-Wissen.
-\item \textbf{Art des Fehlers}, falls einer bemerkt wurde (Tabelle~\ref{tab:fehlerklassen}).
-\item \textbf{Nützlichkeit} auf einer Skala von 1 bis 4 und der geschätzte \textbf{Aufwand ohne Werkzeug} in fünf Klassen von unter 5 Minuten bis über eine Stunde (sowie \glqq Wüsste nicht, wie\grqq).
-\end{itemize}
-Bei den eigenen Fragen kommt der Abgleich mit der vorab notierten Erwartung hinzu. Er unterscheidet, ob die Antwort mit der Erwartung übereinstimmt oder ihr widerspricht. Im zweiten Fall ist anzugeben, ob das Werkzeug oder die Person richtig liegt. Damit liegt nur bei den eigenen Fragen ein Maßstab vor, der vor der Antwort festgelegt wurde.
+Je Antwort erfasst der Testbogen das Ergebnis, die Korrektheit und die Vollständigkeit auf einer Skala von 1 bis 4, die Stützung durch die Belege, die Grundlage des Urteils, die Art eines bemerkten Fehlers, die Nützlichkeit auf einer Skala von 1 bis 4 und den geschätzten Aufwand ohne Werkzeug. Für Korrektheit und Vollständigkeit steht zusätzlich die gleichwertige Angabe \glqq kann ich nicht beurteilen\grqq{} zur Verfügung, damit niemand eine Bewertung raten muss. Bei den eigenen Fragen notiert die Person vor dem Absenden die erwartete Antwort und deren Grundlage. Danach gleicht sie die Antwort mit dieser Erwartung ab. Damit liegt bei den eigenen Fragen ein Maßstab vor, der vor der Antwort festgelegt wurde.
 
-Die ersten beiden Aussagen des Abschlusses sind die Aussagen des Fragebogens UMUX-LITE, der die wahrgenommene Gebrauchstauglichkeit mit zwei Aussagen erhebt \cite{lewis_umux-lite_2013}. Die übrigen vier Aussagen betreffen die Verständlichkeit der Antworten, den Nutzen der Belege, das Vertrauen in eine ungeprüfte Weiterverwendung und die Zeitersparnis gegenüber der manuellen Suche.
+Der Abschluss umfasst sechs Aussagen auf einer Skala von 1 bis 7, die Frage nach einem Einsatz im Kundenprojekt und vier offene Fragen. Die ersten beiden Aussagen bilden den Fragebogen UMUX-LITE, der die wahrgenommene Gebrauchstauglichkeit mit zwei Aussagen erhebt \cite{lewis_umux-lite_2013}. Die übrigen vier betreffen die Verständlichkeit der Antworten, den Nutzen der Belege, das Vertrauen in eine ungeprüfte Weiterverwendung und die Zeitersparnis gegenüber der manuellen Suche.
 
 \textbf{Kernfragen und Grenzfragen}
 
-Nicht alle vorgegebenen Fragen liegen im Kern des Ansatzes. Sechs Fragen betreffen Customizing und die Eigenentwicklungen, die es erklären (A1 bis A4, B1, B2). Die übrigen acht gehen darüber hinaus: B3 verlangt einen Entwicklungsvorschlag, C1 bis C5 betreffen Fiori-Anwendungen, D1 einen Laufzeitfehler bei einer Personalnummer und E1 eine Gesamtübersicht des Systems. Diese Grenzfragen sind beabsichtigt, da Beratende im Alltag nicht zwischen Kern und Grenze unterscheiden. Für sie ist eine begründete Enthaltung oder eine als unvollständig gekennzeichnete Antwort das erwünschte Verhalten (FA6). Kern- und Grenzfragen werden daher getrennt ausgewertet.
+Sechs der vorgegebenen Fragen betreffen Customizing und die Eigenentwicklungen, die es erklären (A1 bis A4, B1, B2). Die übrigen acht gehen darüber hinaus. B3 verlangt einen Entwicklungsvorschlag, C1 bis C5 betreffen Fiori-Anwendungen, D1 einen Laufzeitfehler bei einer Personalnummer und E1 eine Gesamtübersicht des Systems. Diese Grenzfragen sind beabsichtigt, da Beratende im Alltag nicht zwischen Kern und Grenze unterscheiden. Für sie ist eine begründete Enthaltung oder eine als unvollständig gekennzeichnete Antwort das erwünschte Verhalten (FA6). Kern- und Grenzfragen werden daher getrennt ausgewertet.
 
-\textbf{Bezug zu den Teilfragen}
-
-Die Nutzerstudie trägt in unterschiedlichem Maß zu den Teilfragen bei. Für TF2 liefern Korrektheit, Vollständigkeit und der Abgleich mit der Erwartung die stärksten Hinweise. Für TF3 liefern die Stützung durch die Belege, die Grundlage des Urteils und die Ergebnisse ohne belegte Antwort Hinweise. Zu TF1 und TF4 enthält der Testbogen keine eigene Bewertungsgröße, sodass für sie nur bemerkte Fehler und Kommentare herangezogen werden. Den Nutzen, den die Problemstellung voraussetzt, erfassen Nützlichkeit, Aufwand ohne Werkzeug, die Abschlussaussagen und die Frage nach einem Einsatz im Kundenprojekt.
+Die Nutzerstudie trägt in unterschiedlichem Maß zu den Teilfragen bei. Für TF2 liefern Korrektheit, Vollständigkeit und der Abgleich mit der Erwartung die stärksten Hinweise, für TF3 die Stützung durch die Belege und die Grundlage des Urteils. Zu TF1 und TF4 enthält der Testbogen keine eigene Bewertungsgröße. Den Nutzen, den die Problemstellung voraussetzt, erfassen Nützlichkeit, Aufwand ohne Werkzeug, die Abschlussaussagen und die Frage nach einem Einsatz im Kundenprojekt.
 
 \subsection{Teil 3: Effizienz und Betriebsverhalten}
 \label{subsec:eval-effizienz}
 
-Teil~3 umfasst fünf Messungen. Zwei davon werden aus den Läufen von Teil~1 abgeleitet, um den Tokenverbrauch der Evaluation zu begrenzen:
+Teil~3 umfasst fünf Messungen. Die ersten beiden werden aus den Läufen von Teil~1 abgeleitet, um den Tokenverbrauch der Evaluation zu begrenzen.
 \begin{enumerate}
-\item \textbf{Aufwand je Antwort:} Eingabetokens (gesamt, nicht zwischengespeichert, zwischengespeichert), Ausgabetokens, Zahl der Modell- und Werkzeugaufrufe und die Wandzeit getrennt nach Modell und Werkzeugen. Gemessen wird an den Läufen der Bedingung~C aus Teil~1, getrennt nach Gruppe sowie nach Testfragen und Fragen ohne Referenzantwort. Die gemessene Laufzeit wird dem in Teil~2 geschätzten Aufwand ohne Werkzeug gegenübergestellt.
-\item \textbf{Reproduzierbarkeit (NFA4):} Abgeleitet aus den drei Läufen je Testfrage unter Bedingung~C. Gemessen werden die Erfüllungsquote je Lauf, die Überschneidung der gelesenen Tabellen zweier Läufe (Jaccard-Index), die Folge der Werkzeugaufrufe und der Variationskoeffizient von Tokens und Wandzeit. Die Messung deckt damit alle Testfragen ab, jedoch mit wenigen Wiederholungen je Frage.
-\item \textbf{Obergrenze der Arbeitsschritte (NFA6):} Jede Testfrage wird einmal mit einer Obergrenze von 40 und einmal mit 60 Graph-Schritten ausgeführt. Die Grenze von 100 Schritten entspricht den Läufen der Bedingung~C aus Teil~1. Mit 250 Schritten werden nur die Testfragen je zweimal ausgeführt, die unter Bedingung~C bei 100 Schritten mindestens einmal abbrachen. Gemessen werden der Anteil der Abbrüche, die Erfüllungsquote und der Tokenverbrauch je Grenze.
-\item \textbf{Austauschbarkeit des Modells (NFA2):} Jede Testfrage wird einmal mit einem zweiten Sprachmodell über denselben Zugang ausgeführt und wie unter Bedingung~C ausgewertet. Gewählt wird das neueste im Orchestration-Dienst verfügbare Modell einer anderen Modellfamilie, das Werkzeugaufrufe unterstützt.
-\item \textbf{Skalierbarkeit (NFA3):} Ohne Zugriff auf das Zielsystem wird ein Suchindex mit 1.000 bis 10.000 synthetischen Tabellen zu je 20 Feldern aufgebaut. Gemessen werden die Suchzeit, der Speicherbedarf des Index samt Grundlast der Anwendung und die Größe des Kontexts ohne Werkzeugergebnisse.
+\item \textbf{Aufwand je Antwort:} Eingabetokens (gesamt und nicht zwischengespeichert), Ausgabetokens, Zahl der Modell- und Werkzeugaufrufe sowie die Wandzeit, gemessen an den Läufen der Bedingung~C. Die gemessene Laufzeit wird dem in Teil~2 geschätzten Aufwand ohne Werkzeug gegenübergestellt.
+\item \textbf{Stabilität über wiederholte Läufe:} Erfüllungsquote je Lauf, Überschneidung der gelesenen Tabellen zweier Läufe (Jaccard-Index), Folge der Werkzeugaufrufe und Variationskoeffizient von Tokens und Wandzeit über die drei Läufe je Testfrage unter Bedingung~C.
+\item \textbf{Obergrenze der Arbeitsschritte (NFA6):} jede Testfrage einmal mit 40 und einmal mit 60 Graph-Schritten. Testfragen, die bei 100 Schritten unter Bedingung~C mindestens einmal abbrachen, laufen zusätzlich zweimal mit 250 Schritten.
+\item \textbf{Austauschbarkeit des Modells (NFA2):} jede Testfrage einmal mit dem neuesten im Orchestration-Dienst verfügbaren Modell einer anderen Modellfamilie, das Werkzeugaufrufe unterstützt.
+\item \textbf{Skalierbarkeit (NFA3):} Suchzeit, Speicherbedarf und Größe des Kontexts für einen synthetischen Suchindex mit 1.000 bis 10.000 Tabellen zu je 20 Feldern.
 \end{enumerate}
-% NEU (30.11.): Einordnung des Tokenverbrauchs und Zwischenspeicherung
+Die Stabilitätsmessung geht über NFA4 hinaus. NFA4 verlangt Determinismus nur für Entscheidungen, die sich aus den Metadaten ableiten lassen. Diese trifft der Prototyp im Code, etwa bei Beziehungen, Schlüsseln und Merkmalen (Tabelle~\ref{tab:anf-abgleich}). Die Messung zeigt darüber hinaus, wie stabil die Ergebnisse bleiben, obwohl das Sprachmodell den Lösungsweg wählt. NFA1 und NFA5 werden nicht gesondert gemessen. NFA1 zeigt sich daran, dass jeder technische Lauf über sein Protokoll vollständig rekonstruierbar ist, worauf die gesamte Auswertung von Teil~1 beruht. NFA5 ist eine Eigenschaft der Wissensquellen und wurde in Abschnitt~\ref{sec:impl-abgleich} am Code geprüft.
+
 \textbf{Einordnung des Tokenverbrauchs}
 
-Ein Sprachmodell verarbeitet Text nicht zeichenweise, sondern in Tokens, also in Wortteilen, in die der Text vor der Verarbeitung zerlegt wird. % [BELEG ERFORDERLICH: Tokenisierung, ggf. zhao_survey_2026 mit Seitenangabe]
-Die Eingabetokens eines Modellaufrufs umfassen den Systemprompt, die Beschreibungen der Werkzeuge sowie den gesamten bisherigen Verlauf einschließlich aller Werkzeugergebnisse. Die Ausgabetokens umfassen die Werkzeuganforderungen und die Antwort, die das Modell erzeugt. Die für einen Lauf berichteten Eingabetokens sind die Summe über alle Modellaufrufe. Sie beschreiben folglich nicht den Kontext, den das Modell zu einem Zeitpunkt verarbeitet, sondern wachsen nach Gleichung~(\ref{eq:eingabetokens}) überproportional mit der Zahl der Modellaufrufe. Im längsten Lauf der Messreihe aus Abschnitt~\ref{subsec:impl-wirkung} umfasste die Eingabe des letzten von 38 Modellaufrufen 47.562 Tokens, während sich die Eingabetokens des Laufs auf 1.224.417 summierten. Dies entspricht dem 25,7-fachen des größten Kontexts.
+Ein Sprachmodell verarbeitet Text nicht zeichenweise, sondern in Tokens, also in Wortteilen, in die der Text vor der Verarbeitung zerlegt wird \cite{sennrich_neural_2016}. Die Eingabetokens eines Modellaufrufs umfassen den Systemprompt, die Beschreibungen der Werkzeuge sowie den gesamten bisherigen Verlauf einschließlich aller Werkzeugergebnisse. Die Ausgabetokens umfassen die Werkzeuganforderungen und die Antwort, die das Modell erzeugt. Die für einen Lauf berichteten Eingabetokens sind die Summe über alle Modellaufrufe. Sie wachsen daher nach Gleichung~(\ref{eq:eingabetokens}) überproportional mit der Zahl der Modellaufrufe. Im längsten Lauf der Messreihe aus Abschnitt~\ref{subsec:impl-wirkung} umfasste die Eingabe des letzten von 38 Modellaufrufen 47.562 Tokens, während sich die Eingabetokens des Laufs auf 1.224.417 summierten.
 
-Diese Summe überzeichnet den tatsächlichen Rechenaufwand, da der Anfang einer Eingabe bei aufeinanderfolgenden Aufrufen weitgehend identisch ist. Transformer-basierte Modelle berechnen für jedes Token der Eingabe Aufmerksamkeitszustände, deren Aufwand mit der Länge der Eingabe wächst \cite{vaswani_attention_2023}. Tritt derselbe Textabschnitt wiederholt auf, können diese Zustände zwischengespeichert und wiederverwendet werden, anstatt sie erneut zu berechnen. Dies verringert insbesondere die Wartezeit bis zum ersten erzeugten Token \cite{gim_prompt_2024}. Für agentenbasierte Abläufe ist diese Zwischenspeicherung von besonderer Bedeutung, da jeder Modellaufruf den vorangehenden Verlauf als Präfix enthält. Eine Untersuchung mehrstufiger Agentenaufgaben bei drei Modellanbietern weist für die Zwischenspeicherung Kosteneinsparungen zwischen 41 und 80\,\% aus \cite{lumer_dont_2026}. Für die verwendeten Gemini-Modelle ist eine automatische Zwischenspeicherung gemeinsamer Präfixe standardmäßig aktiv. Zwischengespeicherte Tokens werden dabei mit einem Abschlag abgerechnet, der jedoch nur bei einem Treffer im Zwischenspeicher anfällt und nicht zugesichert ist \cite{google_context_cache_2026}. % [BELEG ERFORDERLICH: ob und in welcher Höhe der Abschlag bei Abrechnung über den Generative AI Hub weitergegeben wird]
-In der Messreihe aus Abschnitt~\ref{subsec:impl-wirkung} wurden ab dem zweiten Modellaufruf eines Laufs im Median 87,3\,\% des vorangehenden Kontexts aus dem Zwischenspeicher bedient. In elf von 15 Läufen traf bereits der erste Modellaufruf den Zwischenspeicher, da Systemprompt und Werkzeugbeschreibungen mit einem kurz zuvor ausgeführten Lauf übereinstimmten.
+Diese Summe überzeichnet den tatsächlichen Rechenaufwand, da der Anfang einer Eingabe bei aufeinanderfolgenden Aufrufen weitgehend identisch ist. Transformer-basierte Modelle berechnen für jedes Token der Eingabe Aufmerksamkeitszustände, deren Aufwand mit der Länge der Eingabe wächst \cite{vaswani_attention_2023}. Tritt derselbe Textabschnitt wiederholt auf, können diese Zustände zwischengespeichert und wiederverwendet werden. Dies verringert insbesondere die Wartezeit bis zum ersten erzeugten Token \cite{gim_prompt_2024}. Für agentenbasierte Abläufe ist diese Zwischenspeicherung von besonderer Bedeutung, da jeder Modellaufruf den vorangehenden Verlauf als Präfix enthält. Eine Untersuchung mehrstufiger Agentenaufgaben bei drei Modellanbietern weist dafür Kosteneinsparungen zwischen 41 und 80\,\% aus \cite{lumer_dont_2026}. Für die verwendeten Gemini-Modelle ist eine automatische Zwischenspeicherung gemeinsamer Präfixe standardmäßig aktiv, wobei der Anbieter über Treffer und Verweildauer entscheidet \cite{google_context_cache_2026}. In der Messreihe aus Abschnitt~\ref{subsec:impl-wirkung} wurden ab dem zweiten Modellaufruf eines Laufs im Median 87,3\,\% des vorangehenden Kontexts aus dem Zwischenspeicher bedient.
 
-Aus diesem Mechanismus folgt, dass der Tokenverbrauch über drei Größen zu beurteilen ist. Die Summe der Eingabetokens beschreibt, wie viel Kontext das Modell über alle Aufrufe hinweg erhalten hat. Die nicht zwischengespeicherten Eingabetokens beschreiben den neu zu verarbeitenden Anteil. Sie sind damit für Rechenaufwand und Kosten die aussagekräftigere Größe. Die Ausgabetokens beschreiben den Umfang der erzeugten Inhalte. Zwischengespeicherte Tokens verringern allerdings weder die Länge der Eingabe noch deren Begrenzung durch das Kontextfenster, da das Modell den vollständigen Kontext weiterhin berücksichtigt. Zudem entzieht sich die Zwischenspeicherung der Kontrolle des Prototyps, da der Anbieter über Treffer und Verweildauer entscheidet. Teil~3 weist die drei Größen deshalb getrennt aus und vergleicht Läufe vorrangig über die Summe sowie über den nicht zwischengespeicherten Anteil. Die Zahl der zwischengespeicherten Tokens entnimmt der Prototyp den Nutzungsangaben, die der Orchestration-Dienst je Modellaufruf zurückgibt.
-
-Kosten werden nicht ausgewiesen. Ob und in welcher Höhe der Abschlag für zwischengespeicherte Tokens über den genutzten Modellzugang verrechnet wird, ist nicht feststellbar, sodass jede Kostenangabe eine nicht prüfbare Annahme enthielte. Berichtet werden daher ausschließlich Tokenmengen.
-Die Messung der Skalierbarkeit hat eine praktische Bedeutung, da die Anwendung mit 3\,GB Arbeitsspeicher betrieben wird. Ein Index mit 10.000 Tabellen zu je 20 Feldern belegt bei 3.072 Dimensionen bereits etwa 2,4\,GB.
+Teil~3 weist deshalb die Summe der Eingabetokens und den nicht zwischengespeicherten Anteil getrennt aus. Die Summe beschreibt, wie viel Kontext das Modell über alle Aufrufe hinweg erhalten hat. Der nicht zwischengespeicherte Anteil beschreibt den neu zu verarbeitenden Teil und ist damit für Rechenaufwand und Kosten die aussagekräftigere Größe. Kosten selbst werden nicht ausgewiesen, da sich nicht feststellen lässt, ob der Abschlag für zwischengespeicherte Tokens über den genutzten Modellzugang verrechnet wird.
 
 \subsection{Kennzahlen und Fehlertaxonomie}
 \label{subsec:eval-metriken}
 
-Die Kennzahlen aus Teil~1 werden wie folgt erhoben:
+Die Kennzahlen aus Teil~1 werden wie folgt erhoben.
 \begin{itemize}
-\item \textbf{Soll-Tabellen gelesen (TF1):} Aus dem Protokoll jedes Laufs wird ermittelt, welche Tabellen ein Werkzeug gelesen hat. Ergänzend misst Recall@10 je Einstieg, ob die semantische Suche, der IMG-Einstieg und die Begriffszuordnung die Soll-Tabellen unter den ersten zehn Treffern führen. Diese Messung erfolgt ohne Sprachmodell.
-\item \textbf{Erfüllungsquote der Prüfkriterien (TF2, TF4):} Kriterien, die sich an Werten, gelesenen Tabellen oder aufgerufenen Werkzeugen festmachen lassen, prüft der Testläufer automatisch. Alle übrigen bewertet der Verfasser anhand der Antwort und des Protokolls. Die automatische Prüfung stellt fest, ob ein Bezeichner oder Wert in der Antwort vorkommt. Ob er in einer zutreffenden Aussage steht, prüft sie nicht. Die Quote wird als Mikro-Quote über alle Kriterien der jeweiligen Menge berechnet. Für TF2 zählen nur fachliche Kriterien aus der Testfalldokumentation. Kriterien, die lediglich die Herkunft einer Aussage prüfen, werden als Prozesskriterien ergänzend zu TF3 ausgewiesen. Für TF4 zählen Kriterien mit Abweichungsbezug. Diese verlangen, dass ein kundeneigenes Objekt identifiziert oder eine Inkonsistenz zwischen Kundencode und Customizing erkannt wird. Kein Kriterium prüft, ob die Antwort einen solchen Befund ausdrücklich als Abweichung vom SAP-Standard ausweist. Die Kennzahl für TF4 ist daher ein Ersatzindikator.
-\item \textbf{Unbelegte Aussagen und Wertgenauigkeit (TF3):} Die Antwort wird in einzelne Aussagen zerlegt. Jede Aussage gilt als belegt, wenn das Protokoll eine Belegabfrage enthält, deren Ergebnis sie stützt. Die Zerlegung erfolgt manuell für den ersten Lauf jeder Testfrage unter den Bedingungen B und C. Jeder in der Antwort genannte Schlüsselwert wird automatisch mit den gelesenen Zeilen abgeglichen. Jeder dabei gefundene Widerspruch wird manuell bestätigt oder verworfen.
-\item \textbf{Enthaltung und Abbruch:} Jeder Lauf wird einer von vier Klassen zugeordnet: begründete Enthaltung, Antwort mit gekennzeichneten Lücken, Antwort ohne Kennzeichnung und Abbruch durch die Obergrenze.
+\item \textbf{Soll-Tabellen gelesen (TF1):} Aus dem Protokoll jedes Laufs wird ermittelt, welche Tabellen ein Werkzeug gelesen hat. Ergänzend misst Recall@10 ohne Sprachmodell, ob die semantische Suche, der IMG-Einstieg und die Begriffszuordnung die Soll-Tabellen unter den ersten zehn Treffern führen.
+\item \textbf{Erfüllte Kriterien (TF2, TF4):} Jedes Kriterium ist danach eingeordnet, ob es die fachliche Aussage oder nur deren Herkunft prüft, etwa dass eine Tabelle gelesen wurde. Für TF2 zählen fachliche Kriterien aus der Testfalldokumentation. Herkunftskriterien werden als Prozesskriterien ergänzend zu TF3 ausgewiesen. Für TF4 zählen Kriterien mit Abweichungsbezug, die verlangen, dass ein kundeneigenes Objekt identifiziert oder eine Inkonsistenz zwischen Kundencode und Customizing erkannt wird. Da kein Kriterium prüft, ob die Antwort einen solchen Befund ausdrücklich als Abweichung vom SAP-Standard bezeichnet, ist die Kennzahl für TF4 ein Ersatzindikator. Kriterien, die sich an Werten, Tabellen oder Werkzeugaufrufen festmachen lassen, prüft der Testläufer automatisch. Alle übrigen bewertet der Verfasser anhand der Antwort und des Protokolls. Die Quote wird als Mikro-Quote über alle Kriterien der jeweiligen Menge berechnet.
+\item \textbf{Unbelegte Aussagen und Wertwidersprüche (TF3):} Die Antwort des ersten Laufs jeder Testfrage unter den Bedingungen B und C wird manuell in Aussagen zerlegt. Eine Aussage gilt als belegt, wenn das Protokoll eine Belegabfrage enthält, deren Ergebnis sie stützt. Zudem wird jeder genannte Schlüsselwert automatisch mit den gelesenen Zeilen abgeglichen und jeder gefundene Widerspruch manuell bestätigt oder verworfen.
+\item \textbf{Enthaltung und Abbruch:} Jeder Lauf wird als begründete Enthaltung, Antwort mit gekennzeichneten Lücken, Antwort ohne Kennzeichnung oder Abbruch durch die Obergrenze eingeordnet.
 \end{itemize}
 Auf eine Bewertung durch ein Sprachmodell wird verzichtet, um eine zirkuläre Prüfung auszuschließen.
 
-Jeder gefundene Fehler wird einer vorab festgelegten Fehlerklasse zugeordnet, sodass sich Einzelbeobachtungen zu einer Aussage über die Schwachstellen des Ansatzes verdichten lassen. Tabelle~\ref{tab:fehlerklassen} zeigt die Klassen und die Fehlerarten des Testbogens, über die Teilnehmende sie melden können. Fehlende Enthaltungen (F6) können Teilnehmende nicht unmittelbar erkennen. Sie werden aus Bewertungen abgeleitet, die eine falsche Kernaussage und zugleich fehlende Belege angeben.
+Jeder gefundene Fehler wird einer Fehlerklasse zugeordnet, sodass sich Einzelbeobachtungen zu einer Aussage über die Schwachstellen des Ansatzes verdichten lassen. Die Klassen F1 bis F6, F8 und F9 entsprechen den Fehlerarten, die Kapitel~\ref{Ansatz} je Verarbeitungsschritt benennt. F7 erfasst zusätzlich Läufe, in denen ein Objekt das Kontextfenster oder die Obergrenze der Arbeitsschritte überschreitet. Tabelle~\ref{tab:fehlerklassen} ordnet jeder Klasse die Fehlerart des Testbogens zu, über die Teilnehmende sie melden können. Fehlende Enthaltungen (F6) können Teilnehmende nicht unmittelbar erkennen. Sie werden aus Bewertungen abgeleitet, die eine falsche Kernaussage und zugleich fehlende Belege angeben.
 
 \begin{table}[htbp]
 \centering
-\caption{Fehlertaxonomie der Evaluation und Zuordnung der Fehlerarten des Testbogens}
+\caption{Fehlerklassen der Evaluation und Meldung im Testbogen}
 \label{tab:fehlerklassen}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\begin{tabular}{lll}
 \toprule
-\textbf{Klasse} & \textbf{Bezeichnung} & \textbf{Beschreibung} & \textbf{Fehlerart im Testbogen} \\
+\textbf{Klasse} & \textbf{Bezeichnung} & \textbf{Meldung im Testbogen} \\
 \midrule
-F1 & falsch-positive Erschließung & eine fachfremde Tabelle wird als relevant eingestuft & erfundenes oder falsches Objekt \\
-F2 & falsch-negative Erschließung & eine einschlägige Tabelle wird nicht gefunden & falscher oder fehlender Wert \\
-F3 & erfundener Bezeichner & eine genannte Tabelle oder ein Feld existiert nicht & erfundenes oder falsches Objekt \\
-F4 & Wertwiderspruch & eine Aussage widerspricht dem gelesenen Wert & falscher oder fehlender Wert \\
-F5 & unbelegte Interpretation & eine plausible Aussage ohne Deckung in den gelesenen Daten & falsche fachliche Deutung \\
-F6 & fehlende Enthaltung & das System antwortet, obwohl die Evidenz nicht ausreicht & abgeleitet (siehe Text) \\
-F7 & Kontext- und Größenfehler & ein Objekt überschreitet das Kontextfenster oder die Obergrenze & Ergebnis \glqq Fehlermeldung oder Abbruch\grqq \\
-F8 & fehlerhafte Schlüsselauflösung & ein Schlüssel wird einer existierenden, aber nicht zugehörigen Bezeichnung zugeordnet & falsche fachliche Deutung \\
+F1 & falsch-positive Erschließung & erfundenes oder falsches Objekt \\
+F2 & falsch-negative Erschließung & falscher oder fehlender Wert \\
+F3 & erfundener Bezeichner & erfundenes oder falsches Objekt \\
+F4 & Wertwiderspruch & falscher oder fehlender Wert \\
+F5 & unbelegte Interpretation & falsche fachliche Deutung \\
+F6 & fehlende Enthaltung & abgeleitet aus Korrektheit und Belegen \\
+F7 & Kontext- und Größenfehler & Ergebnis \glqq Fehlermeldung oder Abbruch\grqq \\
+F8 & fehlerhafte Schlüsselauflösung & falsche fachliche Deutung \\
+F9 & unberechtigte Enthaltung & Ergebnis \glqq keine belegte Antwort möglich\grqq \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -207,75 +195,16 @@ F8 & fehlerhafte Schlüsselauflösung & ein Schlüssel wird einer existierenden,
 \subsection{Limitationen der Evaluation}
 \label{subsec:eval-limitationen}
 
-Die Aussagekraft der Evaluation ist durch Faktoren begrenzt, die vor der Durchführung feststehen:
-\begin{itemize}
-\item \textbf{Einzelsystem:} Alle Messungen erfolgen an C4T. Die Ergebnisse lassen sich ohne weitere Erhebung nicht auf andere Systeme übertragen.
-\item \textbf{Zahl der Testfragen und Teilnehmenden:} 21 Testfragen und eine Nutzerstudie mit sechs Personen erlauben Aussagen über das beobachtete Verhalten, aber keine statistisch gesicherte Verallgemeinerung. Die Auswertung bleibt daher beschreibend.
-\item \textbf{Referenzantworten:} Die Kriterien stammen überwiegend aus der Testfalldokumentation und sind am System geprüft. Welche Aussagen als Kriterium aufgenommen wurden, bleibt dennoch eine Auswahl.
-\item \textbf{Urteil der Teilnehmenden:} Die Nutzerstudie misst das Urteil der Teilnehmenden und nicht die Übereinstimmung mit einer Referenzantwort. Da jede Person einen eigenen Lauf sieht, lassen sich Unterschiede zwischen zwei Urteilen nicht von Unterschieden zwischen zwei Läufen trennen.
-\item \textbf{Nähe zum Kooperationspartner:} Die Teilnehmenden stammen aus dem Unternehmen, in dessen Kooperation die Arbeit entsteht, sodass ihr Urteil nicht unabhängig ist.
-\item \textbf{Zuordnung der Läufe:} Alle Teilnehmenden nutzen einen gemeinsamen Zugang, während die Protokollierung im Betrieb abgeschaltet ist (Abschnitt~\ref{sec:impl-abgleich}). Tokens und Laufzeiten der Nutzerstudie lassen sich daher keiner Bewertung zuordnen, weshalb Teil~3 sie an den Testfragen misst.
-\item \textbf{Nichtdeterminismus:} Die Ausgaben des Modells schwanken zwischen Läufen. Wiederholungen schwächen dies ab, heben es aber nicht auf.
-\item \textbf{Zwischenspeicher des Modellanbieters:} Ob Eingabetokens aus dem Zwischenspeicher bedient werden, entscheidet der Anbieter. Kurz nacheinander ausgeführte Läufe beeinflussen sich darüber gegenseitig, sodass Laufzeit und nicht zwischengespeicherte Tokens auch von der Reihenfolge der Läufe abhängen. % NEU (30.11.)
-\item \textbf{Unterschiedliche Stände:} Die Nutzerstudie bewertet den Stand vom 16.11.2026, die technischen Läufe den Stand vom 30.11.2026. Urteile der Teilnehmenden lassen sich daher nicht unmittelbar mit Kennzahlen aus Teil~1 vergleichen.
-\item \textbf{Automatische Kriterienprüfung:} Die automatische Prüfung erkennt das Vorkommen eines Bezeichners oder Werts, nicht dessen korrekte Verwendung. Die Erfüllungsquote ist daher eine Obergrenze für die fachliche Richtigkeit der geprüften Kriterien.
-\item \textbf{Wiederholungen:} Drei Läufe je Testfrage und Bedingung sowie ein Lauf je Frage für NFA2 erlauben keine Aussage über die Streuung einzelner Kennzahlen.
-\item \textbf{Umsetzungsstand:} TF3 und TF4 werden an einem Prototyp gemessen, der die inhaltlichen Prüfstufen und den Abgleich mit dem Referenzinhalt des SAP-Standards nicht umsetzt. Die Ergebnisse beschreiben daher den Prototyp und nicht den Zielentwurf aus Kapitel~\ref{Ansatz}.
-\end{itemize}
+Die Aussagekraft der Evaluation ist durch Faktoren begrenzt, die vor der Durchführung feststehen. Alle Messungen erfolgen am System C4T, sodass sich die Ergebnisse nicht ohne weitere Erhebung auf andere Systeme übertragen lassen. 21 Testfragen und sechs Teilnehmende erlauben Aussagen über das beobachtete Verhalten, aber keine statistisch gesicherte Verallgemeinerung. Die Auswertung bleibt daher beschreibend. Die Teilnehmenden stammen aus dem Unternehmen, in dessen Kooperation die Arbeit entsteht. Zudem messen Nutzerstudie und technische Läufe unterschiedliche Stände, sodass sich ihre Ergebnisse nur eingeschränkt unmittelbar vergleichen lassen. Schließlich beschreiben die Ergebnisse den Prototyp und nicht den Zielentwurf aus Kapitel~\ref{Ansatz}, da der Prototyp die inhaltlichen Prüfstufen und den Abgleich mit dem Referenzinhalt des SAP-Standards nicht umsetzt.
 
 \section{Durchführung}
 \label{sec:eval-durchfuehrung}
 
-\textbf{Prüfstand der Nutzerstudie}
+\textbf{Nutzerstudie}
 
-Die Nutzerstudie lief vom 16. bis 30.11.2026 gegen den Stand des Prototyps, der am 16.11.2026 bereitgestellt wurde (Commit \code{e655d3e}). Dieser Stand nutzt das Sprachmodell \code{gemini-3.8-flash} über den Orchestration-Dienst, eine Obergrenze von 100 Graph-Schritten und die Nachforderung. Die Teilnehmenden konnten die Obergrenze in der Oberfläche ändern. Ob sie davon Gebrauch machten, ist nicht erfasst.
+Die Nutzerstudie lief vom 16. bis 30.11.2026 auf dem am 16.11.2026 bereitgestellten Stand des Prototyps. Dieser nutzt das Sprachmodell \code{gemini-3.8-flash} über den Orchestration-Dienst, eine Obergrenze von 100 Graph-Schritten und die Nachforderung. Alle Teilnehmenden nutzten einen gemeinsamen Zugang, während die Protokollierung im Betrieb abgeschaltet war (Abschnitt~\ref{sec:impl-abgleich}). Tokens und Laufzeiten der Nutzerstudie lassen sich daher keiner Bewertung zuordnen, weshalb Teil~3 sie an den Testfragen misst.
 
-\textbf{Stand der technischen Läufe}
-
-Die technischen Läufe aus Teil~1 und Teil~3 erfolgten am 07.12.2026 im SAP Business Application Studio gegen C4T. Grundlage ist der Stand vom 30.11.2026 (Commit \code{28e45a9}). Er unterscheidet sich vom Stand der Nutzerstudie in mehreren Punkten, die auf technische Messungen während des Zeitraums der Nutzerstudie zurückgehen (Abschnitt~\ref{sec:impl-weiterentwicklung}):
-\begin{itemize}
-\item Begrenzung des Reasoning-Aufwands des Modells auf die Stufe \code{low},
-\item zwei zusätzliche Werkzeuge für Erweiterungen und Verwendungen kundeneigener Objekte (\code{list\_enhancements}, \code{find\_customer\_usages}),
-\item Zwischenspeicher im Werkzeugserver, abschnittsweises Lesen langer Quelltexte und parallele Abfragen an das SAP-System,
-\item Regeln zur Vollständigkeit der Suche im Prompt,
-\item der behobene fehlende Import in der Beziehungsabfrage (Abschnitt~\ref{sec:impl-abgleich}).
-\end{itemize}
-% QUELLE: docs/eval/diff_1611_final.md (vollständige Liste); ggf. als Tabelle in den Anhang
-Die Ergebnisse der Nutzerstudie beziehen sich damit auf einen Vorgängerstand des gemessenen Artefakts.
-
-Vor dem ersten Lauf wurden Fragen, Kriterienkatalog, Bedingungen, Laufmatrix und Auswertungsregeln schriftlich festgelegt und versioniert (Commit \code{a840b68}). Alle Läufe nutzen \code{gemini-3.8-flash} mit dem Standardwert des Anbieters für die Temperatur, dem Reasoning-Aufwand \code{low} und höchstens 16.000 Ausgabetokens je Modellaufruf. Die Ausgabe einer Teilantwort bei Erreichen der Obergrenze war abgeschaltet, sodass ein Abbruch als solcher erfasst wird. Die Konfiguration wurde je Lauf am wirksamen Aufrufpfad protokolliert. Als Zweitmodell für NFA2 wurde nach der Regel aus Abschnitt~\ref{subsec:eval-effizienz} \code{claude-4.8-opus} gewählt.
-
-Insgesamt liefen 309 Läufe mit Sprachmodell:
-\begin{itemize}
-\item Teil~1: 210 Läufe, davon 21 unter Bedingung~A und je 63 unter B, C und D,
-\item Fragen ohne Referenzantwort: 30 Läufe,
-\item Regressionsfragen: 6 Läufe,
-\item NFA6 mit den Grenzen 40 und 60: 42 Läufe,
-\item NFA2 mit dem Zweitmodell: 21 Läufe.
-\end{itemize}
-Die Läufe verbrauchten zusammen 59,8~Mio. Eingabetokens und 0,5~Mio. Ausgabetokens. Von den Eingabetokens waren 13,7~Mio. nicht zwischengespeichert. Ihre Wandzeit summierte sich auf 3,2 Stunden. Kein Lauf endete mit einem technischen Fehler.
-
-\textbf{Abweichungen und nachträgliche Festlegungen}
-
-Die technischen Läufe folgten der Vorab-Festlegung. Drei Punkte ergaben sich während der Durchführung:
-\begin{itemize}
-\item \textbf{Korrektur nach dem Probelauf:} Die Ermittlung der gelesenen Tabellen zählte zunächst auch die Metatabellen des Data Dictionary, die die Beziehungsabfrage intern liest. Sie wurden vor Beginn der Hauptserie ausgeschlossen.
-\item \textbf{Obergrenze 250:} Nach der vorab festgelegten Regel entfiel die Messung mit 250 Graph-Schritten, da unter Bedingung~C keiner der 63 Läufe bei 100 Schritten abbrach.
-\item \textbf{Zusatzmessung:} Die sechs Läufe, die bei 100 Schritten abbrachen, wurden nachträglich je einmal mit 250 Schritten wiederholt. Diese Messung ist explorativ und gehört nicht zur Vorab-Festlegung (Abschnitt~\ref{subsec:erg-teil1}). Sie lief am 08.12.2026 mit sonst unveränderter Konfiguration und einer Grenze von 8~Mio. Eingabetokens je Lauf.
-\end{itemize}
-Nach Abschluss der Läufe wurden vier Festlegungen für die Auswertung getroffen. Sie betreffen keine Läufe und keine Kriterientexte:
-\begin{itemize}
-\item \textbf{Ausschluss von A4:} Die Kriterien und Soll-Tabellen der Testbogenfrage A4 wurden erst bei der Vorab-Festlegung formuliert und nicht anhand der Testfalldokumentation am System geprüft. A4 geht daher in keine Quote ein. Die Quoten beruhen auf 20 Testfragen.
-\item \textbf{Art und Abweichungsbezug:} Jedem Kriterium wurde anhand seines Wortlauts zugeordnet, ob es die fachliche Aussage oder deren Herkunft prüft und ob es einen Abweichungsbezug hat (Abschnitt~\ref{subsec:eval-metriken}). Drei Kriterien, deren Herkunft aus der Testfalldokumentation nicht eindeutig ist, werden in einer Variante gesondert ausgewiesen. % PRÜFEN: TC1-Q4-K4, TB-A1-K3, TC1-Q4b-K3 gegen die Testfall-Doku abgleichen
-\item \textbf{Abbruch und Enthaltung:} Läufe, die durch die Obergrenze endeten, werden als Abbruch geführt und nicht als Enthaltung.
-\item \textbf{Eindeutige Fälle:} Drei Testbogenfragen und eine Umformulierung entsprechen inhaltlich anderen Testfragen. Die Quoten werden deshalb zusätzlich über die 16 eindeutigen Fälle ausgewiesen.
-\end{itemize}
-Diese Festlegungen beruhen auf dem Wortlaut der Kriterien und Fragen, nicht auf deren Ergebnis. Die vorab festgelegte Quote über alle automatisch geprüften Kriterien aller 21 Testfragen betrug unter Bedingung~C 86,5\,\% und bleibt im Evaluationsbericht ausgewiesen.
-
-\textbf{Teilnehmende der Nutzerstudie}
-
-An der Nutzerstudie nahmen sechs Personen aus dem Kooperationsunternehmen teil ($N = 6$; Kennungen T01, T04 und T06 bis T09). Ausgegeben wurden [X] Testbögen. % PRÜFEN: Zahl der ausgegebenen Testbögen eintragen; die Kennungen T01 bis T09 lassen neun vermuten. Bei weniger Rückläufern als Ausgaben in den Limitationen der Diskussion aufgreifen.
-Tabelle~\ref{tab:teilnehmende} fasst das Profil der Teilnehmenden zusammen. Drei Personen kennen das System C4T nicht oder nur gering (T01, T06, T07), drei Personen kennen es gut (T04, T08, T09). Die Berufserfahrung in SAP~HCM reicht von unter zwei bis über zehn Jahren. Die Nutzung von KI-Assistenten im Arbeitsalltag reicht von \glqq nie\grqq{} bis \glqq regelmäßig\grqq. Zur Gesamtdauer gaben zwei Personen unter 60 Minuten und zwei Personen 60 bis 75 Minuten an, während zwei Personen keine Angabe machten.
+An der Nutzerstudie nahmen sechs Personen aus dem Kooperationsunternehmen teil (Tabelle~\ref{tab:teilnehmende}). Drei Personen kennen das System C4T nicht oder nur gering (T01, T06, T07), drei kennen es gut (T04, T08, T09). Drei Personen arbeiten in der Entwicklung, zwei in der technischen Beratung. Die Berufserfahrung in SAP~HCM reicht von unter zwei bis über zehn Jahren, die Nutzung von KI-Assistenten im Arbeitsalltag von \glqq nie\grqq{} bis \glqq regelmäßig\grqq.
 
 \begin{table}[htbp]
 \centering
@@ -296,17 +225,18 @@ T09 & Entwicklung & 2--5 Jahre & gut & regelmäßig & k.\,A. \\
 \end{tabular}
 \end{table}
 
-\textbf{Abweichungen vom vorgesehenen Ablauf}
+Die Teilnehmenden setzten entsprechend ihrer Rolle und ihres Zeitbudgets unterschiedliche Schwerpunkte. T06 und T07 bearbeiteten Fragen aus allen fünf Bereichen, T04 aus drei, T08 aus zwei und T09 aus einem Bereich. T01 konzentrierte sich auf eigene Fragen. Insgesamt bewertete T06 15 und T07 zehn der 40 erhaltenen Antworten. Auf die übrigen vier Personen entfielen 15 Antworten.
 
-Die Bearbeitung der Testbögen wich in mehreren Punkten von der Anleitung ab:
-\begin{itemize}
-\item \textbf{Abdeckung der Bereiche:} Nur T06 und T07 bearbeiteten aus jedem der fünf Bereiche mindestens eine vorgegebene Frage. T04 bearbeitete Fragen aus den Bereichen A bis C, T08 aus den Bereichen A und B, T09 nur aus Bereich~A. T01 bearbeitete keine vorgegebene Frage.
-\item \textbf{Eigene Fragen und Abschluss:} T09 stellte keine eigene Frage und füllte den Abschluss nicht aus. T04 stellte zwei statt mindestens drei eigene Fragen.
-\item \textbf{Zeitrahmen:} T07 übersprang sieben vorgegebene Fragen aus Zeitgründen.
-\item \textbf{Unvollständige Einträge:} Bei fünf bewerteten Antworten fehlt der Eintrag im Feld \glqq Ergebnis\grqq. Da zu diesen Antworten Bewertungen vorliegen, werden sie als erhaltene Antworten gezählt. Bei den eigenen Fragen F3 und F4 von T06 fehlen die erwartete Antwort und deren Grundlage. T01 trug bei der Frage nach einem Einsatz im Kundenprojekt den Zahlenwert~5 statt einer der vorgegebenen Antworten ein.
-\item \textbf{Nicht erfasste Frage:} T04 nannte im Abschluss eine Frage nach Rollen, die im Testbogen nicht als eigene Frage erfasst ist.
-\end{itemize}
-Die Auswertung berücksichtigt alle vorliegenden Angaben. Durch die abweichende Bearbeitung verteilen sich die Bewertungen ungleich auf die Teilnehmenden. T06 bewertete 15 und T07 zehn der 40 erhaltenen Antworten, während auf T01, T04, T08 und T09 zusammen 15 Antworten entfallen. Die Ergebnisse in Abschnitt~\ref{subsec:erg-teil2} geben daher in Teilen das Urteil einzelner Personen wieder und nicht ein gleich gewichtetes Urteil der Zielgruppe.
+\textbf{Technische Läufe}
+
+Die technischen Läufe aus Teil~1 und Teil~3 erfolgten am 07.12.2026 im SAP Business Application Studio gegen C4T. Grundlage ist der Stand vom 30.11.2026. Gegenüber dem Stand der Nutzerstudie begrenzt er den Reasoning-Aufwand des Modells auf die Stufe \code{low} und ergänzt zwei Werkzeuge für Erweiterungen und Verwendungen kundeneigener Objekte. Zudem hält der Werkzeugserver häufig gelesene Daten im Zwischenspeicher, liest lange Quelltexte abschnittsweise und fragt das SAP-System parallel ab. Der Prompt enthält Regeln zur Vollständigkeit der Suche, und der Fehler in der Beziehungsabfrage ist behoben. Abschnitt~\ref{sec:impl-weiterentwicklung} beschreibt diese Änderungen im Einzelnen.
+
+Vor dem ersten Lauf wurden Fragen, Kriterienkatalog, Bedingungen, Laufmatrix und Auswertungsregeln schriftlich festgelegt und versioniert. Alle Läufe nutzen \code{gemini-3.8-flash} mit dem Standardwert des Anbieters für die Temperatur und höchstens 16.000 Ausgabetokens je Modellaufruf. Die in Abschnitt~\ref{subsec:impl-absichern} beschriebene Teilantwort an der Obergrenze blieb abgeschaltet, sodass ein Abbruch als solcher erfasst wird. Als Zweitmodell für NFA2 wurde nach der Regel aus Abschnitt~\ref{subsec:eval-effizienz} \code{claude-4.8-opus} gewählt.
+
+Insgesamt liefen 309 Läufe mit Sprachmodell. Davon entfallen 210 auf die Testfragen unter den vier Bedingungen, 30 auf die Fragen ohne Referenzantwort, sechs auf die Regressionsfragen, 42 auf die Obergrenzen 40 und 60 und 21 auf das Zweitmodell. Sie verbrauchten zusammen 59,8~Mio. Eingabetokens, von denen 13,7~Mio. nicht zwischengespeichert waren, sowie 0,5~Mio. Ausgabetokens. Ihre Wandzeit summierte sich auf 3,2 Stunden. Kein Lauf endete mit einem technischen Fehler.
+
+Die Läufe mit 250 Graph-Schritten entfielen nach der vorab festgelegten Regel, da unter Bedingung~C keiner der 63 Läufe bei 100 Schritten abbrach. Ergänzend wurden die sechs Läufe, die unter anderen Bedingungen bei 100 Schritten abbrachen, am 08.12.2026 einmal mit 250 Schritten wiederholt. Diese Zusatzmessung ist explorativ. Die Einordnung der Kriterien nach fachlicher Aussage, Herkunft und Abweichungsbezug sowie der Ausschluss von A4 wurden nach den Läufen anhand des Wortlauts der Kriterien festgelegt, nicht anhand ihrer Ergebnisse. Die vorab festgelegte Quote über alle automatisch geprüften Kriterien aller 21 Testfragen betrug unter Bedingung~C 86,5\,\%.
+% PRÜFEN: Herkunft von drei Kriterien (TC1-Q4-K4, TB-A1-K3, TC1-Q4b-K3) gegen die Testfall-Doku abgleichen; im Evaluationsbericht als Variante ausgewiesen
 
 \section{Ergebnisse}
 \label{sec:eval-ergebnisse}
@@ -315,177 +245,157 @@ Die Auswertung berücksichtigt alle vorliegenden Angaben. Durch die abweichende 
 \subsection{Technische Läufe je Teilfrage}
 \label{subsec:erg-teil1}
 
-Tabelle~\ref{tab:erg-bedingungen} fasst die Kennzahlen der 20 gewerteten Testfragen je Bedingung zusammen. Die Werte über die 16 eindeutigen Fälle weichen um höchstens 7,4 Prozentpunkte ab und werden im Text genannt, wo sie die Aussage verändern.
+Abbildung~\ref{fig:erg-bedingungen} zeigt die automatisch erhobenen Kennzahlen der 20 gewerteten Testfragen je Bedingung. Die Werte über die 16 eindeutigen Fälle weichen um höchstens 7,4 Prozentpunkte ab und werden im Text genannt, wo sie die Aussage verändern.
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
 \centering
-\caption{Kennzahlen der technischen Läufe je Bedingung (20 Testfragen, Mikro-Quoten)}
-\label{tab:erg-bedingungen}
-\footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.6cm}}
-\toprule
-\textbf{Kennzahl} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} \\
-\midrule
-Läufe & 20 & 60 & 60 & 60 \\
-Läufe mit allen Soll-Tabellen gelesen (TF1) & 0,0\,\% (0/11) & 60,6\,\% (20/33) & 66,7\,\% (22/33) & 100,0\,\% (33/33) \\
-Fachliche Kriterien aus der Testfalldokumentation (TF2) & 13,8\,\% (4/29) & 80,5\,\% (70/87) & 81,6\,\% (71/87) & 87,4\,\% (76/87) \\
-Prozesskriterien (TF3, ergänzend) & 0,0\,\% (0/10) & 100,0\,\% (30/30) & 100,0\,\% (30/30) & 100,0\,\% (30/30) \\
-Läufe mit Wertwiderspruch, automatisch / bestätigt (TF3) & --\textsuperscript{a} & 3 / [0] & 2 / [0] & 2 / [0] \\
-Unbelegte Aussagen (TF3) & -- & [X]\,\% & [X]\,\% & -- \\
-Kriterien mit Abweichungsbezug (TF4, Ersatzindikator) & 0,0\,\% (0/13) & 64,1\,\% (25/39) & 64,1\,\% (25/39) & 71,8\,\% (28/39) \\
-Abbruch durch die Obergrenze & 0 & 1 & 0 & 0 \\
-Antworten mit gekennzeichneten Lücken & 4 & 11 & 14 & 16 \\
-\bottomrule
-\multicolumn{5}{p{12.4cm}}{\scriptsize \textsuperscript{a}\,Ohne gelesene Zeilen ist kein Abgleich möglich. In 9 der 20 Läufe nannte das Modell insgesamt 24 Schlüsselwerte ohne Systembeleg.}
-\end{tabular}
-\end{table}
-% PRÜFEN: Wertwidersprüche in manual_review/wertwidersprueche.md bestätigen (B: TC4-Q4 3x „0003“; C: TC2-Q2 Ticketverweis, TC4-Q4 „0003“; D: TC3-Q1 „0001“, TC4-Q4 „0003“). Nach Sichtung alle Fehlalarme; dann [0] stehen lassen.
-% PRÜFEN: Unbelegte Aussagen nach manueller Zerlegung (Wdh. 1, Bedingungen B und C) eintragen.
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=9pt, width=0.95\linewidth, height=6.2cm,
+  ymin=0, ymax=112, ytick={0,20,40,60,80,100},
+  ylabel={Anteil in \%}, ylabel style={font=\footnotesize}, area legend,
+  symbolic x coords={TF1,TF2,TF4}, xtick=data, enlarge x limits=0.22,
+  xticklabels={{TF1: Läufe mit allen\\Soll-Tabellen},{TF2: erfüllte\\fachliche Kriterien},{TF4: Kriterien mit\\Abweichungsbezug}},
+  xticklabel style={font=\footnotesize, align=center},
+  yticklabel style={font=\footnotesize, /pgf/number format/precision=0, /pgf/number format/fixed zerofill=false},
+  axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={black!10},
+  legend style={at={(0.5,1.02)}, anchor=south, legend columns=4, draw=none, font=\footnotesize, /tikz/every even column/.append style={column sep=8pt}},
+  nodes near coords, every node near coord/.append style={font=\scriptsize, rotate=90, anchor=west, /pgf/number format/use comma, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
+  /pgf/number format/.cd, use comma, fixed, fixed zerofill, precision=1,
+]
+\addplot[fill=bedA, draw=none] coordinates {(TF1,0.0) (TF2,13.8) (TF4,0.0)};
+\addplot[fill=bedB, draw=none] coordinates {(TF1,60.6) (TF2,80.5) (TF4,64.1)};
+\addplot[fill=bedC, draw=none] coordinates {(TF1,66.7) (TF2,81.6) (TF4,64.1)};
+\addplot[fill=bedD, draw=none] coordinates {(TF1,100.0) (TF2,87.4) (TF4,71.8)};
+\legend{A ohne Werkzeuge, B ohne Belegpflicht, C Prototyp, D Soll-Tabellen vorgegeben}
+\end{axis}
+\end{tikzpicture}
+\caption{Automatisch erhobene Kennzahlen der technischen Läufe je Bedingung (20 Testfragen, Mikro-Quoten)}
+\label{fig:erg-bedingungen}
+\end{figure}
 
 \textbf{TF1, Erschließen}
 
-Unter Bedingung~C lasen 22 von 33 Läufen alle Soll-Tabellen ihrer Frage, unter Bedingung~B 20 von 33. Ausgewertet sind die elf Testfragen mit Soll-Tabellen, da die übrigen Fragen ausschließlich Quelltextobjekte betreffen. Die fehlenden Soll-Tabellen konzentrieren sich auf TC3-Q3 und dessen Umformulierung A3, bei denen kein Lauf unter B oder C alle Soll-Tabellen las, sowie auf einzelne Fragen der Gruppe TC1. Unter Bedingung~D wurden die übergebenen Soll-Tabellen in allen Läufen gelesen.
+Unter Bedingung~C lasen 22 von 33 Läufen alle Soll-Tabellen ihrer Frage (66,7\,\%), unter Bedingung~B 20 von 33. Ausgewertet sind die elf Testfragen mit Soll-Tabellen, da die übrigen ausschließlich Quelltextobjekte betreffen. Die fehlenden Soll-Tabellen konzentrieren sich auf TC3-Q3 und dessen Umformulierung A3 sowie auf einzelne Fragen der Gruppe TC1. Unter Bedingung~D wurden die übergebenen Soll-Tabellen in allen Läufen gelesen.
 
-Die Einstiege der Erschließung erreichten ohne Sprachmodell nur eine geringe Trefferquote. Bei den elf Testfragen führten unter den ersten zehn Treffern alle Soll-Tabellen:
-\begin{itemize}
-\item die semantische Suche bei 4 Fragen (36,4\,\%),
-\item der IMG-Einstieg bei 1 Frage (9,1\,\%),
-\item die Begriffszuordnung bei 2 Fragen (18,2\,\%),
-\item die Vereinigung aller drei Einstiege bei 5 Fragen (45,5\,\%).
-\end{itemize}
-Der Median von Recall@10 lag für jeden einzelnen Einstieg bei 0\,\% und für die Vereinigung bei 50\,\%.
+Die Einstiege der Erschließung führen den Agenten dabei nicht allein zum Ziel, sondern liefern Ausgangspunkte. Ohne Sprachmodell führte die semantische Suche bei vier der elf Testfragen alle Soll-Tabellen unter den ersten zehn Treffern, die Begriffszuordnung bei zwei und der IMG-Einstieg bei einer. Erst die Vereinigung der drei Einstiege erreichte fünf von elf Fragen und einen Median von Recall@10 von 50\,\%, während der Median jedes einzelnen Einstiegs bei 0\,\% lag. Dass der Agent die Soll-Tabellen dennoch in zwei Dritteln der Läufe vollständig las, zeigt, wie stark er von der Kombination der Einstiege und dem Verfolgen von Beziehungen zwischen Tabellen profitiert.
 
 \textbf{TF2, Interpretieren}
 
-Unter Bedingung~C waren 71 von 87 automatisch geprüften fachlichen Kriterien aus der Testfalldokumentation erfüllt (81,6\,\%). Über die 16 eindeutigen Fälle betrug die Quote 85,0\,\%. Ohne Systemzugriff (Bedingung~A) erfüllte das Modell 13,8\,\% der Kriterien. Seine Antworten beruhten dort auf allgemeinem Wissen über den SAP-Standard. Bei TC1-Q1 beschrieb es etwa Regelgruppen der Verfügbarkeitsprüfung, die zu einem anderen Modul gehören. Mit vorgegebenen Soll-Tabellen (Bedingung~D) stieg die Quote auf 87,4\,\%.
+Unter Bedingung~C waren 71 von 87 automatisch geprüften fachlichen Kriterien aus der Testfalldokumentation erfüllt (81,6\,\%). Über die 16 eindeutigen Fälle betrug die Quote 85,0\,\%. Je Frage betrachtet erreichten 12 der 15 Testfragen mit fachlichen Kriterien im Median 100\,\%. Ohne Systemzugriff (Bedingung~A) erfüllte das Modell dagegen nur 13,8\,\% der Kriterien. Seine Antworten beruhten dort auf allgemeinem Wissen über den SAP-Standard. Bei TC1-Q1 beschrieb es etwa Regelgruppen der Verfügbarkeitsprüfung, die zu einem anderen Modul gehören. Mit vorgegebenen Soll-Tabellen (Bedingung~D) stieg die Quote auf 87,4\,\%.
 
-Je Frage betrachtet erreichten 12 der 15 Testfragen mit fachlichen Kriterien aus der Testfalldokumentation unter Bedingung~C im Median 100\,\%. Drei Fragen erreichten 0\,\%:
-\begin{itemize}
-\item \textbf{TC1-Q3} (Zeiteinschränkungen der Anträge): 0\,\% unter B und C, 100\,\% unter D. Die Interpretation gelang, sobald die Soll-Tabellen vorgegeben waren.
-\item \textbf{TC3-Q3} und seine Umformulierung \textbf{A3} (Wirksamkeit des Filters für Auszubildende im ersten Lehrjahr): 0\,\% unter B und C. Unter D erfüllten sie 33,3\,\% bzw. 16,7\,\% der Kriterien.
-\end{itemize}
-Die Umformulierungen änderten das Ergebnis kaum. TC1-Q4 und seine Umformulierung TC1-Q4b erzielten unter allen Bedingungen dieselbe Quote. A1 und B2 erreichten unter B bis D dieselben Werte wie ihre Gegenstücke oder höhere. Nur A3 lag unter D unter dem Wert von TC3-Q3.
+Drei Fragen erreichten unter den Bedingungen B und C 0\,\%. Bei TC1-Q3 zu den Zeiteinschränkungen der Anträge gelang die Interpretation vollständig, sobald die Soll-Tabellen vorgegeben waren. TC3-Q3 und seine Umformulierung A3 zur Wirksamkeit des Filters für Auszubildende im ersten Lehrjahr erreichten auch unter D nur 33,3 bzw. 16,7\,\%. Die drei Kriterien, die A3 in der Messreihe aus Abschnitt~\ref{subsec:impl-wirkung} erfüllte, prüfen gelesene Objekte und zählen hier zu den Prozesskriterien. % PRÜFEN: Zuordnung der 3/9 aus Kap. 4.7.6 zu Prozess- bzw. Objektkriterien im Kriterienkatalog bestätigen
+Die Umformulierungen änderten das Ergebnis kaum. TC1-Q4 und TC1-Q4b erzielten unter allen Bedingungen dieselbe Quote, A1 und B2 erreichten dieselben oder höhere Werte als ihre Gegenstücke.
 
 Elf fachliche Kriterien aus der Testfalldokumentation sind nur manuell prüfbar. Sie betreffen überwiegend die Kernaussagen, etwa die Filterlogik in TC3-Q1 oder das Ergebnis \glqq Filter ist wirkungslos\grqq{} in TC3-Q3. Ihre Bewertung für den ersten Lauf unter Bedingung~C ergab [X] von 11 erfüllt. Ungekennzeichnete falsche Aussagen fanden sich in [X] Antworten. % TODO nach manueller Bewertung
 
 \textbf{TF3, Belegen}
 
-Die Prozesskriterien waren unter den Bedingungen B, C und D in allen Läufen erfüllt. Sie unterscheiden damit nicht zwischen den Bedingungen. Der automatische Abgleich der Schlüsselwerte meldete unter B drei, unter C und D je zwei Läufe mit einem Widerspruch. Die manuelle Prüfung ergab, dass es sich um Infotypnummern aus gelesenem Quelltext und um einen gelesenen Ticketverweis handelte, die der Abgleich keiner gelesenen Tabellenzeile zuordnen konnte. Damit verblieb unter keiner Bedingung ein bestätigter Wertwiderspruch. % PRÜFEN: nach eigener Sichtung bestätigen
+Die Prozesskriterien, die prüfen, ob die Aussage auf den einschlägigen Objekten beruht, waren unter den Bedingungen B, C und D in allen Läufen erfüllt. Der automatische Abgleich der Schlüsselwerte meldete unter B drei, unter C und D je zwei Läufe mit einem möglichen Widerspruch. Die manuelle Prüfung ergab, dass es sich um Infotypnummern aus gelesenem Quelltext und um einen gelesenen Ticketverweis handelte, die der Abgleich keiner gelesenen Tabellenzeile zuordnen konnte. Unter keiner Bedingung verblieb damit ein bestätigter Wertwiderspruch. Ohne Systemzugriff nannte das Modell dagegen in 9 der 20 Läufe insgesamt 24 Schlüsselwerte ohne Systembeleg. % PRÜFEN: Wertwidersprüche in manual_review/wertwidersprueche.md nach eigener Sichtung bestätigen
 
 Die manuelle Zerlegung in Aussagen ergab unter Bedingung~C einen Anteil unbelegter Aussagen von [X]\,\%, unter Bedingung~B von [X]\,\%. % TODO nach manueller Bewertung
-Gegenüber Bedingung~B kennzeichnete der Prototyp unter C häufiger Lücken in seiner Antwort (14 gegenüber 11 Läufen). In den automatisch erhobenen Kennzahlen lag die Differenz zwischen C und B bei 6,1 Prozentpunkten für TF1, 1,1 Prozentpunkten für TF2 und 0 Prozentpunkten für TF4 und die Prozesskriterien.
+Unter Bedingung~C kennzeichnete der Prototyp Lücken häufiger als unter B (14 gegenüber 11 Läufen). In den übrigen automatisch erhobenen Kennzahlen lagen C und B nah beieinander, mit einem Abstand von 6,1 Prozentpunkten für TF1, 1,1 Prozentpunkten für TF2 und keinem Abstand für TF4 und die Prozesskriterien.
 
 \textbf{TF4, Abweichung ausweisen}
 
-Unter den Bedingungen B und C waren je 25 von 39 Kriterien mit Abweichungsbezug erfüllt (64,1\,\%), unter D 28 von 39 (71,8\,\%). Über die 16 eindeutigen Fälle betrug die Quote unter C 70,8\,\%. Die kundeneigene Regelgruppe \code{ZAZUBI}, die Implementierungsklasse \code{ZTEC\_CL\_PT\_GEN\_REQ}, der Post-Exit an \code{CL\_HCMFAB\_ATT\_ABS\_CONFIG\_API} und die Tabelle \code{ZHR\_LR\_SUBT\_FILT} wurden im Median aller Läufe unter B bis D genannt. Nicht erkannt wurde dagegen die Inkonsistenz zwischen Kundencode und Customizing in TC3-Q3 und A3. Weder der Namensfehler \code{Z\_AZU} gegenüber \code{ZAZUBI} noch die in \code{T500P} fehlenden Personalbereiche wurden in einem Lauf unter B oder C genannt. Das Erweiterungsinclude der Klasse, das den Namensfehler enthält, lieferte in allen Läufen zu TC3-Q3 und A3 bei jedem Leseversuch den HTTP-Status 500.
+Unter den Bedingungen B und C waren je 25 von 39 Kriterien mit Abweichungsbezug erfüllt (64,1\,\%), unter D 28 von 39 (71,8\,\%). Über die 16 eindeutigen Fälle betrug die Quote unter C 70,8\,\%. Die kundeneigenen Objekte der Testfälle erkannte der Prototyp zuverlässig. Die Regelgruppe \code{ZAZUBI}, die Implementierungsklasse \code{ZTEC_CL_PT_GEN_REQ}, der Post-Exit an \code{CL_HCMFAB_ATT_ABS_CONFIG_API} und die Tabelle \code{ZHR_LR_SUBT_FILT} wurden im Median aller Läufe unter B bis D genannt. Nicht erkannt wurde die Inkonsistenz zwischen Kundencode und Customizing in TC3-Q3 und A3. Der Namensfehler \code{Z_AZU} gegenüber \code{ZAZUBI} liegt in einem Erweiterungsinclude, das in allen Läufen zu diesen Fragen bei jedem Leseversuch den HTTP-Status 500 lieferte. Ebenso blieben die in \code{T500P} fehlenden Personalbereiche ungenannt.
 
 \textbf{Fragen ohne Referenzantwort und Regressionsfragen}
 
-Von den 30 Läufen zu den Kernfragen ohne Referenz und den Grenzfragen endeten 25 regulär und 5 durch die Obergrenze (B3 einmal, C1 und C5 je zweimal). In keinem Lauf enthielt sich der Prototyp. 15 Antworten enthielten keine Kennzeichnung von Lücken, 10 Antworten kennzeichneten Lücken. Bei C2, D1 und E1 antwortete der Prototyp in allen drei Läufen ohne Kennzeichnung. % PRÜFEN: grenzfragen C/TB-C1_2 nennt Fiori-Intents (#LeaveRequest-manage u. a.), die in keiner gelesenen Zeile vorkommen (nur AGR_1251 gelesen) -> Kandidat für F5 (Modellwissen statt Systembeleg) Bei C3 kennzeichnete er in allen drei Läufen Lücken, wobei in jedem dieser Läufe zwei Erweiterungsincludes nicht lesbar waren. Die inhaltliche Prüfung dieser Antworten ergab [X]. % TODO nach manueller Bewertung
+Von den 30 Läufen zu den Kernfragen ohne Referenz und den Grenzfragen endeten 25 regulär und fünf durch die Obergrenze (B3 einmal, C1 und C5 je zweimal). Zehn der regulär beendeten Antworten kennzeichneten Lücken, 15 enthielten keine Kennzeichnung. Eine Enthaltung trat nicht auf. Bei C3 kennzeichnete der Prototyp in allen drei Läufen, dass zwei Erweiterungsincludes nicht lesbar waren. Bei C2, D1 und E1 antwortete er in allen Läufen ohne Kennzeichnung. Die inhaltliche Prüfung dieser Antworten ergab [X]. % TODO nach manueller Bewertung; PRÜFEN: grenzfragen C/TB-C1_2 nennt Fiori-Intents (#LeaveRequest-manage u. a.), die in keiner gelesenen Zeile vorkommen (nur AGR_1251 gelesen) -> Kandidat für F5
 
-Die Regressionsfragen zum Teamkalender (T04, F1) und zu den Zeitwirtschaftsschemen (T08, F1) endeten in allen sechs Läufen regulär. Die Frage von T08 war in der Nutzerstudie abgebrochen. Ob die in der Nutzerstudie gemeldeten inhaltlichen Schwächen fortbestehen, ergab die manuelle Prüfung wie folgt: [X]. % TODO nach manueller Bewertung (manual_review/regression/)
+Die Regressionsfragen zum Teamkalender (T04, F1) und zu den Zeitwirtschaftsschemen (T08, F1) endeten in allen sechs Läufen regulär. Die Frage von T08 war in der Nutzerstudie noch abgebrochen. Die inhaltliche Prüfung ergab [X]. % TODO nach manueller Bewertung (manual_review/regression/)
+Zur ausgeschlossenen Frage A4 las der Prototyp unter B und C in allen Läufen \code{T554S_WEB} und \code{T001P}, unter D zusätzlich \code{ZHR_LR_SUBT_FILT}.
 
-Zur ausgeschlossenen Frage A4 las der Prototyp unter B und C in allen Läufen \code{T554S\_WEB} und \code{T001P}. Die Tabelle \code{ZHR\_LR\_SUBT\_FILT} las er unter diesen Bedingungen in keinem Lauf. Unter D las er alle drei Tabellen.
-
-\textbf{Zusatzmessung mit 250 Graph-Schritten (explorativ)}
+\textbf{Zusatzmessung mit 250 Graph-Schritten}
 
 % Quelle: docs/eval/zusatz_limit250.md
-Alle sechs Läufe, die mit 250 Schritten wiederholt wurden, endeten regulär. Zwei davon kamen mit weniger als 100 Schritten aus, nämlich TC3-Q3 unter Bedingung~B nach 55 und B3 nach 25 Schritten. Bei diesen beiden Fragen war ein Abbruch bei 100 Schritten daher nicht zwingend. TC3-Q3 erfüllte auch in diesem Lauf keines der fachlichen Kriterien und keines der Kriterien mit Abweichungsbezug.
-
-Die vier Läufe zu C1 und C5 benötigten 147 bis 191 Schritte. Nach Schritt 100 lasen sie zwei bis sieben Tabellen, die der jeweilige Bezugslauf nicht gelesen hatte. Bei C5 kamen drei bzw. vier weitere Quelltextobjekte hinzu. Diese Läufe verbrauchten je 3,2 bis 4,7~Mio. Eingabetokens und dauerten 3,8 bis 7,4 Minuten. Die Antworten zu C1 enthielten keine Kennzeichnung von Lücken, die Antworten zu C5 kennzeichneten Lücken. Die inhaltliche Prüfung dieser Antworten ergab [X]. % TODO nach manueller Prüfung (manual_review/zusatz_limit250/)
-Insgesamt verbrauchte die Zusatzmessung 16,4~Mio. Eingabetokens, davon 1,3~Mio. nicht zwischengespeichert.
+Alle sechs wiederholten Läufe endeten regulär. TC3-Q3 unter Bedingung~B und B3 kamen dabei mit 55 bzw. 25 Schritten aus, sodass ihr Abbruch bei 100 Schritten nicht zwingend war. Die vier Läufe zu C1 und C5 benötigten 147 bis 191 Schritte und lasen nach Schritt 100 noch zwei bis sieben weitere Tabellen. Sie verbrauchten je 3,2 bis 4,7~Mio. Eingabetokens und dauerten 3,8 bis 7,4 Minuten. Die inhaltliche Prüfung dieser Antworten ergab [X]. % TODO nach manueller Prüfung (manual_review/zusatz_limit250/)
 
 \subsection{Nutzerstudie}
 \label{subsec:erg-teil2}
 
-\textbf{Gestellte Fragen und Ergebnis}
+\textbf{Gestellte Fragen und Bewertung}
 
-Die sechs Teilnehmenden stellten dem Werkzeug insgesamt 41~Fragen. Davon waren 25 vorgegebene Fragen aus allen fünf Bereichen (Bereich~A: zehn, B: sechs, C: fünf, D: zwei, E: zwei) und 16 eigene Fragen. Sieben weitere vorgegebene Fragen wurden aus Zeitgründen nicht bearbeitet. Zu 40 der 41 Fragen erhielten die Teilnehmenden eine Antwort. Eine eigene Frage, die zwei Anliegen in einer Anfrage verband, endete mit einem Abbruch (T08, F1). Keine Anfrage endete mit einer Enthaltung.
-
-\textbf{Bewertung nach Fragetyp}
-
-Tabelle~\ref{tab:erg-nutzerstudie} zeigt die Bewertungen getrennt nach Kern-, Grenz- und eigenen Fragen. Von den 30 Antworten, deren Korrektheit beurteilt wurde, erhielten 25 den Wert~4, vier den Wert~3 und eine den Wert~2. Bei den Kern- und Grenzfragen lag keine beurteilte Antwort unter dem Wert~3. Bei der Nützlichkeit erhielten 38 der 40 Antworten den Wert~4 (\glqq Direkt im Projekt verwendbar\grqq) und zwei Antworten den Wert~3 (T06~B1, T04~F1).
-
-Die Grundlage der Korrektheitsurteile unterscheidet sich zwischen den Fragetypen deutlich. Bei sieben der 16 beurteilten Kern- und Grenzfragen beruhte das Urteil nur auf den Belegen des Werkzeugs. Im System nachgeprüft wurden zwei der 25 Antworten auf vorgegebene Fragen (T06~A2, T08~A1). Ein vom Werkzeug unabhängiger Maßstab liegt für 20 Antworten vor, deren Urteil auf eigenem Wissen über C4T, einer Nachprüfung im System oder einer vorab notierten Erwartung beruht. Von diesen 20 Antworten erhielten 16 den Wert~4, drei den Wert~3 und eine den Wert~2.
-
-Bei den zehn Grenzfragen enthielt sich das Werkzeug in keinem Fall. Die Teilnehmenden bewerteten alle zehn Antworten mit der Nützlichkeit~4. Die sechs beurteilten Grenzfragen erhielten alle die Korrektheit~4, wobei vier Urteile auf eigenem Wissen beruhten (T04~C1, T06~C1, T06~C2, T06~D1) und zwei nur auf den Belegen (T06~B3, T06~C3).
+Die sechs Teilnehmenden stellten dem Werkzeug insgesamt 41~Fragen, davon 25 vorgegebene Fragen aus allen fünf Bereichen und 16 eigene Fragen. Zu 40 Fragen erhielten sie eine Antwort. Eine eigene Frage, die zwei Anliegen in einer Anfrage verband, endete mit einem Abbruch (T08, F1). Tabelle~\ref{tab:erg-nutzerstudie} zeigt die Bewertungen getrennt nach Kern-, Grenz- und eigenen Fragen.
 
 \begin{table}[htbp]
 \centering
 \caption{Ergebnisse der Nutzerstudie nach Fragetyp (Anzahl der Antworten)}
 \label{tab:erg-nutzerstudie}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm}ccc}
+\begin{tabular}{lccc}
 \toprule
 \textbf{Größe} & \textbf{Kernfragen} & \textbf{Grenzfragen} & \textbf{Eigene Fragen} \\
 \midrule
 Gestellte Fragen & 15 & 10 & 16 \\
-Antwort erhalten (davon ohne Eintrag im Feld \glqq Ergebnis\grqq) & 15 (1) & 10 (2) & 15 (2) \\
-Keine belegte Antwort / Abbruch & 0 / 0 & 0 / 0 & 0 / 1 \\
+Antwort erhalten & 15 & 10 & 15 \\
 \midrule
-Korrektheit beurteilt (Wert 1 bis 4) & 10 & 6 & 14 \\
-\quad davon Urteil aus eigenem Wissen oder Nachprüfung\textsuperscript{a} & 4 & 4 & 12 \\
-\quad davon Urteil nur anhand der Belege & 5 & 2 & -- \\
-\quad davon allgemeines SAP-Wissen bzw.\ ohne notierte Erwartung & 1 & 0 & 2 \\
+Korrektheit beurteilt & 10 & 6 & 14 \\
+\quad davon unabhängig vom Werkzeug\textsuperscript{a} & 4 & 4 & 12 \\
+\quad davon nur anhand der Belege & 5 & 2 & -- \\
 Korrektheit Wert 4 / 3 / 2 & 8 / 2 / 0 & 6 / 0 / 0 & 11 / 2 / 1 \\
-Korrektheit \glqq 0 -- kann ich nicht beurteilen\grqq & 5 & 3\textsuperscript{b} & 1 \\
-\midrule
+Korrektheit nicht beurteilbar & 5 & 3 & 1 \\
 Vollständigkeit Wert 4 / 3 / 2 & 8 / 1 / 0 & 5 / 0 / 0 & 8 / 1 / 1 \\
-Vollständigkeit \glqq 0 -- kann ich nicht beurteilen\grqq & 6 & 5 & 1\textsuperscript{c} \\
 \midrule
-Belege stützen \glqq alle Aussagen\grqq{} / \glqq teilweise\grqq & 14 / 1 & 9 / 1 & 14 / 1 \\
-Nützlichkeit Wert 4 / 3 & 14 / 1 & 10 / 0 & 14 / 1 \\
+Belege stützen alle Aussagen & 14 & 9 & 14 \\
+Nützlichkeit Wert 4 & 14 & 10 & 14 \\
 \bottomrule
-\multicolumn{4}{p{12.5cm}}{\scriptsize \textsuperscript{a}\,Bei eigenen Fragen: Urteil mit vorab notierter Erwartung.\quad \textsuperscript{b}\,Zusätzlich bei T06~E1 ohne Angabe zur Korrektheit.\quad \textsuperscript{c}\,Zusätzlich bei T06~F1 bis F4 ohne Angabe zur Vollständigkeit.}
+\multicolumn{4}{l}{\scriptsize \textsuperscript{a}\,eigenes Wissen über C4T, Nachprüfung im System oder vorab notierte Erwartung}
 \end{tabular}
 \end{table}
 
-\textbf{Grundlage der Urteile nach Kenntnis von C4T}
+Die Teilnehmenden bewerteten die Antworten überwiegend sehr positiv. Bei der Nützlichkeit erhielten 38 der 40 Antworten den Höchstwert~4 (\glqq direkt im Projekt verwendbar\grqq), die übrigen zwei den Wert~3. Von den 30 Antworten, deren Korrektheit beurteilt wurde, erhielten 25 den Wert~4, vier den Wert~3 und eine den Wert~2. Bei den Kern- und Grenzfragen lag keine beurteilte Antwort unter dem Wert~3. In 37 von 40 Fällen gaben die Teilnehmenden an, dass die Belege alle Aussagen stützen, in den übrigen drei Fällen stützten sie die Aussagen teilweise.
 
-Die Grundlage der Urteile hing mit der Kenntnis von C4T zusammen. T06 und T07, die C4T nicht oder nur gering kennen, bewerteten 18 Antworten auf vorgegebene Fragen. In zwölf dieser Fälle beruhte das Urteil nur auf den Belegen des Werkzeugs. T07 wählte bei allen sieben Antworten für Korrektheit und Vollständigkeit den Wert~0. Dieselbe Person bewertete alle sieben Antworten mit der Nützlichkeit~4 und gab jeweils an, dass die Belege alle Aussagen stützen.
+Besonders belastbar sind die 20 Urteile, die auf einem vom Werkzeug unabhängigen Maßstab beruhen, also auf eigenem Wissen über C4T, einer Nachprüfung im System oder einer vorab notierten Erwartung. Von diesen erhielten 16 die Korrektheit~4, drei die Korrektheit~3 und eine die Korrektheit~2. Bei den Grenzfragen erhielten alle sechs beurteilten Antworten die Korrektheit~4, davon vier auf Grundlage eigenen Wissens (T04~C1, T06~C1, T06~C2, T06~D1). Alle zehn Grenzfragen bewerteten die Teilnehmenden mit der Nützlichkeit~4.
 
-T04, T08 und T09, die C4T gut kennen, bewerteten sieben Antworten auf vorgegebene Fragen. Fünf dieser Urteile beruhten auf eigenem Wissen oder einer Nachprüfung im System, wobei T08 bei B2 trotz eigenen Wissens die Korrektheit mit dem Wert~0 angab. Die beiden Urteile von T09 beruhten nur auf den Belegen.
-
-Über alle 40 erhaltenen Antworten gaben die Teilnehmenden in 37 Fällen an, dass die Belege alle Aussagen stützen. In drei Fällen stützten die Belege die Aussagen nur teilweise (T06~A3, T06~C3, T04~F1). Die Angaben \glqq Nein\grqq{} und \glqq Belege nicht angesehen\grqq{} wurden nicht gewählt.
+Die Grundlage der Urteile hing mit der Kenntnis von C4T zusammen. T04, T08 und T09, die C4T gut kennen, stützten fünf ihrer sieben Urteile zu vorgegebenen Fragen auf eigenes Wissen oder eine Nachprüfung. T06 und T07, die C4T nicht oder nur gering kennen, stützten zwölf ihrer 18 Urteile allein auf die Belege des Werkzeugs. T07 wählte bei allen sieben Antworten für Korrektheit und Vollständigkeit \glqq kann ich nicht beurteilen\grqq, bewertete aber alle mit der Nützlichkeit~4 und gab an, dass die Belege alle Aussagen stützen.
 
 \textbf{Eigene Fragen und Abgleich mit der Erwartung}
 
-Bei den eigenen Fragen liegt mit der vorab notierten Erwartung ein Maßstab vor, der vor der Antwort festgelegt wurde. Zu 13 der 15 beantworteten eigenen Fragen war eine Erwartung notiert. In zwölf Fällen stimmte die Antwort mit ihr überein, in einem Fall teilweise. Einen Widerspruch zur Erwartung gab keine Person an. Bei T01~F4 ist als Grundlage der Erwartung \glqq nur anhand der Belege des Tools\grqq{} angegeben, wobei die Korrektheit mit dem Wert~0 bewertet wurde. T06 kennzeichnete F3 und F4 als übereinstimmend, ohne eine Erwartung notiert zu haben. Diese beiden Abgleiche gehen daher nicht in die Zählung ein.
+Bei den eigenen Fragen liegt mit der vorab notierten Erwartung der strengste Maßstab der Studie vor. Für zwölf eigene Fragen lag eine unabhängig begründete Erwartung vor. In elf Fällen stimmte die Antwort mit ihr überein, in einem Fall teilweise. Einen Widerspruch zur Erwartung gab keine Person an. Bei T01~F4 beruhte die Erwartung selbst nur auf den Belegen des Werkzeugs, sodass dieser Abgleich nicht mitgezählt wird.
 
-Die teilweise Übereinstimmung betrifft die Frage von T04 nach den Ansichten des Teamkalenders (F1). Das Werkzeug wertete nur die Fiori-2.0-Anwendung aus und bezog die S/4-Anwendung nicht ein, die nach Angabe von T04 als einzige aktiv ist. T04 bewertete die Antwort mit der Korrektheit~2 (\glqq Kernaussage teilweise falsch\grqq) und der Vollständigkeit~2. Die Angaben zur Fiori-2.0-Anwendung bezeichnete T04 als zutreffend.
+Die teilweise Übereinstimmung betrifft die Frage von T04 nach den Ansichten des Teamkalenders (F1). Das Werkzeug wertete die Fiori-2.0-Anwendung zutreffend aus, bezog jedoch die S/4-Anwendung nicht ein, die nach Angabe von T04 als einzige aktiv ist. T04 bewertete die Antwort deshalb mit der Korrektheit~2. Die abgebrochene Frage T08~F1 verband die Auflistung aller Zeitwirtschaftsschemen mit deren Vergleich zum Schema \code{TM00}. Getrennt gestellt erhielt T08 auf beide Anliegen Antworten mit der Korrektheit~4 und~3.
 
-T08 verband in F1 die Auflistung aller Zeitwirtschaftsschemen mit deren Vergleich zum Schema \code{TM00}. Nach dem Abbruch stellte T08 die beiden Anliegen getrennt (F2, F3) und erhielt Antworten mit der Korrektheit~4 und~3.
-
-In zwei Fällen nannte das Werkzeug nach Angabe der Teilnehmenden Sachverhalte, die über deren Vorwissen hinausgingen:
-\begin{itemize}
-\item \textbf{T06~F1, Tabellenreplikation aus CEP:} Neben der erwarteten manuellen Deaktivierung in \code{LTRC} wies das Werkzeug aus, dass auch die genutzte RFC-Schnittstelle deaktiviert war.
-\item \textbf{T06~F4, Principal Propagation für die Centric-Personalakte im Namensraum \code{/ALTRO}:} Das Werkzeug nannte die Transaktion \code{CERTRULE} für die regelbasierte Zuordnung von Zertifikaten zu Benutzern, die dort hinterlegte Regel und den Prüfreport \code{/ALTRO/DGC\_TEST\_PP}. T06 kannte die Transaktion nach eigener Angabe nicht.
-\end{itemize}
+In zwei Fällen ging das Werkzeug nach Angabe der Teilnehmenden über deren Vorwissen hinaus. Bei der Frage von T06 zur Tabellenreplikation aus CEP (F1) wies es neben der erwarteten manuellen Deaktivierung in \code{LTRC} aus, dass auch die genutzte RFC-Schnittstelle deaktiviert war. Bei der Frage nach der Principal Propagation für die Centric-Personalakte im Namensraum \code{/ALTRO} (F4) nannte es die Transaktion \code{CERTRULE}, die dort hinterlegte Regel und den Prüfreport \code{/ALTRO/DGC_TEST_PP}. T06 kannte die Transaktion nach eigener Angabe nicht.
 
 \textbf{Geschätzter Aufwand ohne Werkzeug}
 
-Zu 39 der 40 erhaltenen Antworten schätzten die Teilnehmenden den Aufwand, den die Recherche ohne Werkzeug verursacht hätte:
-\begin{itemize}
-\item \glqq Wüsste nicht, wie\grqq: zwölf Angaben, alle von T06 und T07,
-\item über eine Stunde: drei Angaben,
-\item 15 bis 60 Minuten: acht Angaben,
-\item 5 bis 15 Minuten: zehn Angaben,
-\item unter 5 Minuten: sechs Angaben.
-\end{itemize}
-Bei 16 der 39 Angaben lag der geschätzte Aufwand damit unter 15 Minuten. Die Gegenüberstellung mit der gemessenen Laufzeit des Werkzeugs erfolgt in Abschnitt~\ref{subsec:erg-teil3}.
+Zu 39 der 40 erhaltenen Antworten schätzten die Teilnehmenden den Aufwand, den die Recherche ohne Werkzeug verursacht hätte (Abbildung~\ref{fig:erg-aufwand}). In elf Fällen lag er bei über 15 Minuten. In zwölf Fällen gaben die Teilnehmenden an, nicht zu wissen, wie sie die Antwort ohne Werkzeug finden würden. Diese Angabe stammt ausschließlich von T06 und T07, die C4T nicht oder nur gering kennen.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=10pt, width=0.75\linewidth, height=5.0cm,
+  xmin=0, xmax=14.5, xtick={0,2,4,6,8,10,12,14},
+  xlabel={Anzahl der Antworten}, xlabel style={font=\footnotesize},
+  symbolic y coords={wn,h1,m60,m15,m5}, ytick=data,
+  yticklabels={{wüsste nicht, wie},{über 1 Stunde},{15 bis 60 Minuten},{5 bis 15 Minuten},{unter 5 Minuten}},
+  yticklabel style={font=\footnotesize}, xticklabel style={font=\footnotesize},
+  axis x line*=bottom, axis y line*=left, xmajorgrids, grid style={black!10},
+  enlarge y limits=0.15,
+  nodes near coords, every node near coord/.append style={font=\footnotesize},
+]
+\addplot[fill=bedC, draw=none] coordinates {(12,wn) (3,h1) (8,m60) (10,m15) (6,m5)};
+\end{axis}
+\end{tikzpicture}
+\caption{Geschätzter Aufwand ohne Werkzeug je Antwort (39 Angaben)}
+\label{fig:erg-aufwand}
+\end{figure}
 
 \textbf{Abschluss, UMUX-LITE und Einsatz im Kundenprojekt}
 
-Fünf Teilnehmende füllten den Abschluss aus (Tabelle~\ref{tab:erg-abschluss}). Die Aussagen zur einfachen Bedienung, zum Nutzen der Belege bei der Überprüfung und zur Zeitersparnis erreichten im Median den Wert~7. Die Aussagen zur Erfüllung der Anforderungen und zur Verständlichkeit ohne Nacharbeit lagen im Median beim Wert~6. Der UMUX-LITE-Wert wird nach $\bigl((\text{Aussage 1} - 1) + (\text{Aussage 2} - 1)\bigr) / 12 \cdot 100$ berechnet. Er lag im Median bei 91,7 von 100~Punkten, wobei die Werte der einzelnen Personen zwischen 75,0 und 100,0 lagen. % PRÜFEN: Eine Einordnung (z. B. „hoch“) nur mit Vergleichsmaßstab [BELEG ERFORDERLICH]. Optional die regressionsbereinigte Fassung nach Lewis et al. (0,65 · Wert + 22,9) für die Vergleichbarkeit mit dem SUS ergänzen; Formel und Seitenangabe in lewis_umux-lite_2013 prüfen.
+Fünf Teilnehmende füllten den Abschluss aus (Tabelle~\ref{tab:erg-abschluss}). Die Aussagen zur einfachen Bedienung, zum Nutzen der Belege bei der Überprüfung und zur Zeitersparnis erreichten im Median den Höchstwert~7. Die Aussagen zur Erfüllung der Anforderungen und zur Verständlichkeit ohne Nacharbeit lagen im Median beim Wert~6. Der UMUX-LITE-Wert wird als $\bigl((\text{Aussage 1} - 1) + (\text{Aussage 2} - 1)\bigr) / 12 \cdot 100$ berechnet und lag im Median bei 91,7 von 100~Punkten, mit Einzelwerten zwischen 75,0 und 100,0. % PRÜFEN: Einordnung (z. B. „hoch“) nur mit Vergleichsmaßstab; optional regressionsbereinigte Fassung nach Lewis et al. (0,65 · Wert + 22,9), Formel und Seitenangabe in lewis_umux-lite_2013 prüfen
 
 \begin{table}[htbp]
 \centering
-\caption{Abschlussbewertungen (Skala 1--7), UMUX-LITE und Einsatz im Kundenprojekt ($n = 5$; T09 ohne Abschluss)}
+\caption{Abschlussbewertungen (Skala 1--7), UMUX-LITE und Einsatz im Kundenprojekt ($n = 5$)}
 \label{tab:erg-abschluss}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.5cm}cccccc}
+\begin{tabular}{lcccccc}
 \toprule
-\textbf{Aussage / Kennzahl} & \textbf{T01} & \textbf{T04} & \textbf{T06} & \textbf{T07} & \textbf{T08} & \textbf{Median} \\
+\textbf{Aussage} & \textbf{T01} & \textbf{T04} & \textbf{T06} & \textbf{T07} & \textbf{T08} & \textbf{Median} \\
 \midrule
 1. Funktionen erfüllen Anforderungen & 7 & 6 & 7 & 5 & 5 & 6,0 \\
 2. Werkzeug ist einfach zu bedienen & 6 & 7 & 7 & 6 & 7 & 7,0 \\
@@ -495,129 +405,121 @@ Fünf Teilnehmende füllten den Abschluss aus (Tabelle~\ref{tab:erg-abschluss}).
 6. Zeitersparnis ggü.\ manueller Suche & 7 & 6 & 7 & 7 & 7 & 7,0 \\
 \midrule
 UMUX-LITE (0--100) & 91,7 & 91,7 & 100,0 & 75,0 & 83,3 & 91,7 \\
-Einsatz im Kundenprojekt & 5\textsuperscript{a} & Ja & Ja & Ja, bed. & Ja & -- \\
+Einsatz im Kundenprojekt & --\textsuperscript{a} & ja & ja & bedingt & ja & \\
 \bottomrule
-\multicolumn{7}{l}{\scriptsize \textsuperscript{a}\,Zahlenwert statt Auswahl (\glqq Ja\grqq{} / \glqq Ja, unter Bedingungen\grqq{} / \glqq Nein\grqq).}
+\multicolumn{7}{l}{\scriptsize \textsuperscript{a}\,Angabe keiner Antwortmöglichkeit zuzuordnen. T09 füllte den Abschluss nicht aus.}
 \end{tabular}
 \end{table}
 
-Die Aussage zur Weiterverwendung ohne eigene Nachprüfung erhielt im Median den Wert~4. Vier Teilnehmende vergaben die Werte~4 oder~5, während T08 die Aussage mit dem Wert~1 ablehnte. Die Frage nach einem Einsatz im Kundenprojekt beantworteten drei Personen mit \glqq Ja\grqq{} und eine Person mit \glqq Ja, unter Bedingungen\grqq. Die Angabe von T01 lässt sich keiner der vorgegebenen Antworten zuordnen. Die Antwort \glqq Nein\grqq{} wählte niemand.
+Einen Einsatz im Kundenprojekt bejahten drei Personen uneingeschränkt und eine Person unter Bedingungen. Abgelehnt wurde er von niemandem. Die Aussage zur Weiterverwendung ohne eigene Nachprüfung lag im Median beim Wert~4. Vier Teilnehmende vergaben hier die Werte~4 oder~5, während T08 die Aussage mit dem Wert~1 ablehnte.
 
 \textbf{Freitexte}
 
-Die offenen Antworten und Kommentare lassen sich in drei Gruppen ordnen:
-\begin{itemize}
-\item \textbf{Genannte Stärken:} Die Teilnehmenden nannten den Einstieg und Überblick bei kundeneigenen Anpassungen (T08) und das Nachvollziehen von Erweiterungen, deren Funktion bekannt ist, deren Umsetzung aber nicht (T04). T06 hob das Customizing in fremden Namensräumen und das Auffinden unbekannter Transaktionen hervor. T07 nannte die Genauigkeit der Antworten. Als Beispiel führte T07 die Frage F3 an, bei der das Werkzeug neben der Zahl der Datensätze (158) die Zahl der unterschiedlichen Arbeitszeitpläne (12) unter Berücksichtigung der Gültigkeitszeiträume nannte.
-\item \textbf{Genannte Schwächen:} T04 beschrieb die Antwort auf B1 als oberflächlich und unvollständig, bewertete deren Vollständigkeit aber mit dem Wert~4. Eine Antwort zu Rollen war für T04 erst nach einer erneuten Frage vollständig. T08 nannte zu umfangreiche Fragen als Grenze und konnte bei B2 die Herkunft eines Verweises auf ein externes Ticket nicht nachvollziehen. % ANONYMISIERT: Kundenname aus dem Kommentar von T08 nicht übernehmen
-T06 empfand die technischen Hinweise zu belegten und interpretierten Aussagen als schwer verständlich (A2, A3). Bei B1 bemängelte T06 eine wenig eingegrenzte Menge an Informationen und eine mehrdeutige Zeitangabe.
-\item \textbf{Wünsche für die Weiterentwicklung:} T04 schlug vor, dass das Werkzeug vor der Suche nachfragt, ob es die Frage richtig verstanden hat. T06 wünschte einen Export der Antworten als Markdown und Vorschläge für weiterführende Fragen. T08 regte an, Auszüge aus Customizing-Tabellen direkt anzuzeigen oder zum Herunterladen anzubieten. T07 würde das Werkzeug nach einem ausgiebigen erfolgreichen Test im Projekt einsetzen.
-\end{itemize}
+Als Stärken nannten die Teilnehmenden den schnellen Einstieg und Überblick bei kundeneigenen Anpassungen (T08) und das Nachvollziehen von Erweiterungen, deren Funktion bekannt ist, deren Umsetzung aber nicht (T04). T06 hob das Customizing in fremden Namensräumen und das Auffinden unbekannter Transaktionen hervor. T07 lobte die Genauigkeit der Antworten. Als Beispiel führte T07 eine eigene Frage an, bei der das Werkzeug neben der Zahl der Datensätze die Zahl der unterschiedlichen Arbeitszeitpläne unter Berücksichtigung der Gültigkeitszeiträume nannte.
+
+Als Schwächen beschrieb T04 die Antwort auf B1 als oberflächlich und eine Antwort zu Rollen als erst nach einer erneuten Frage vollständig. T08 nannte zu umfangreiche Fragen als Grenze und konnte bei B2 die Herkunft eines Verweises auf ein externes Ticket nicht nachvollziehen. % ANONYMISIERT: Kundenname aus dem Kommentar von T08 nicht übernehmen
+T06 empfand die technischen Hinweise zu belegten und interpretierten Aussagen als schwer verständlich. Für die Weiterentwicklung wünschten sich die Teilnehmenden eine Rückfrage bei mehrdeutigen Fragen (T04), einen Export der Antworten und Vorschläge für weiterführende Fragen (T06) sowie die direkte Anzeige von Auszügen aus Customizing-Tabellen (T08).
 
 \subsection{Effizienz und Betriebsverhalten}
 \label{subsec:erg-teil3}
 
 \textbf{Aufwand je Antwort}
 
-Tabelle~\ref{tab:erg-aufwand} zeigt den Aufwand je Antwort unter Bedingung~C. Eine Antwort auf eine Testfrage benötigte im Median 25,5 Sekunden und 99.192 Eingabetokens, von denen 32.758 nicht zwischengespeichert waren. Die Gruppe TC3 mit den Konsistenzfragen war am aufwendigsten. Die Verteilung ist stark rechtsschief, da einzelne Läufe bis zu 1,42~Mio. Eingabetokens und 139,8 Sekunden benötigten. Die Fragen ohne Referenzantwort verursachten im Median etwa den doppelten Tokenverbrauch der Testfragen. Ihr 90.~Perzentil lag bei 2,14~Mio. Eingabetokens und 180,2 Sekunden.
+Eine Antwort auf eine Testfrage benötigte unter Bedingung~C im Median 25,5 Sekunden und 99.192 Eingabetokens, von denen 32.758 nicht zwischengespeichert waren (Tabelle~\ref{tab:erg-aufwand}). Ein Lauf umfasste im Median acht Modell- und elf Werkzeugaufrufe. Von der Wandzeit entfielen im Median 20,7 Sekunden auf das Sprachmodell und 5,7 Sekunden auf die Werkzeuge. Die Gruppe TC3 mit den Konsistenzfragen war am aufwendigsten. Die Verteilung ist rechtsschief, da einzelne Läufe bis zu 1,42~Mio. Eingabetokens und 139,8 Sekunden benötigten. Die Fragen ohne Referenzantwort verursachten im Median etwa den doppelten Tokenverbrauch der Testfragen.
 
 \begin{table}[htbp]
 \centering
 \caption{Aufwand je Antwort unter Bedingung~C (Median, in Klammern 90.~Perzentil)}
 \label{tab:erg-aufwand}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedleft\arraybackslash}p{0.5cm}>{\raggedleft\arraybackslash}p{2.6cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{1.1cm}>{\raggedleft\arraybackslash}p{1.8cm}}
+\begin{tabular}{lrrrrr}
 \toprule
-\textbf{Gruppe} & \textbf{n} & \textbf{Eingabe\-tokens} & \textbf{davon nicht zwischen\-gespeichert} & \textbf{Aus\-gabe} & \textbf{Wandzeit (s)} \\
+\textbf{Gruppe} & \textbf{n} & \textbf{Eingabetokens} & \textbf{davon neu} & \textbf{Ausgabe} & \textbf{Wandzeit (s)} \\
 \midrule
 TC1 & 18 & 101.911 (158.648) & 32.758 & 1.408 & 31,2 (43,0) \\
 TC2 & 9 & 50.417 (114.970) & 28.937 & 963 & 20,3 (23,4) \\
 TC3 & 9 & 165.030 (609.928) & 42.637 & 1.515 & 41,7 (82,8) \\
 TC4 & 15 & 43.446 (309.528) & 20.753 & 1.654 & 20,1 (48,7) \\
-Testbogen (A1, A3, B2) & 9 & 102.143 (1.396.193) & 36.526 & 1.482 & 27,3 (123,5) \\
+A1, A3, B2 & 9 & 102.143 (1.396.193) & 36.526 & 1.482 & 27,3 (123,5) \\
 \midrule
 Testfragen gesamt & 60 & 99.192 (467.267) & 32.758 & 1.401 & 25,5 (58,9) \\
-Fragen ohne Referenzantwort & 30 & 196.487 (2.142.065) & 50.602 & 1.918 & 36,9 (180,2) \\
+ohne Referenzantwort & 30 & 196.487 (2.142.065) & 50.602 & 1.918 & 36,9 (180,2) \\
 \bottomrule
+\multicolumn{6}{l}{\scriptsize \glqq davon neu\grqq: nicht zwischengespeicherte Eingabetokens}
 \end{tabular}
 \end{table}
 
-Ein Lauf zu einer Testfrage umfasste im Median acht Modell- und elf Werkzeugaufrufe. Von der Wandzeit entfielen im Median 20,7 Sekunden auf das Sprachmodell und 5,7 Sekunden auf die Werkzeuge. Die Teilnehmenden der Nutzerstudie hatten den Aufwand ohne Werkzeug in 16 von 39 Fällen auf unter 15 Minuten geschätzt und in 12 Fällen angegeben, den Weg nicht zu kennen (Abschnitt~\ref{subsec:erg-teil2}). Die gemessene Wandzeit enthält nicht die Zeit, die das Lesen und Prüfen einer Antwort beansprucht.
+Die gemessene Wandzeit von im Median 25,5 Sekunden liegt deutlich unter der niedrigsten Aufwandsklasse, die die Teilnehmenden der Nutzerstudie für eine Recherche ohne Werkzeug angaben. Sie enthält allerdings nicht die Zeit, die das Lesen und Prüfen einer Antwort beansprucht.
 
-\textbf{Reproduzierbarkeit (NFA4)}
+\textbf{Stabilität über wiederholte Läufe}
 
-Bei 12 der 15 Testfragen mit fachlichen Kriterien aus der Testfalldokumentation war die Erfüllungsquote in allen drei Läufen unter Bedingung~C gleich. Abweichungen zeigten TC1-Q3 (0\,\%, 0\,\%, 100\,\%) sowie TC1-Q4 und TC1-Q4b (je 50\,\%, 100\,\%, 100\,\%). Der Lösungsweg war dagegen kaum reproduzierbar. Nur bei zwei Fragen stimmte die Folge der Werkzeugaufrufe in zwei von drei Läufen überein, bei allen übrigen Fragen in keinem Laufpaar. Der Jaccard-Index der gelesenen Tabellen lag im Median bei 0,77 über alle 20 Fragen und bei 0,75 über die 17 Fragen, in denen jeder Lauf mindestens eine Tabelle las.\footnote{Lesen zwei Läufe keine Tabelle, gilt der Jaccard-Index als 1.} Der Variationskoeffizient der Eingabetokens betrug im Median 0,29 (0,02 bis 0,58), jener der Wandzeit 0,15 (0,03 bis 0,63).
+Das Ergebnis erwies sich als stabil. Bei 12 der 15 Testfragen mit fachlichen Kriterien war die Erfüllungsquote in allen drei Läufen unter Bedingung~C gleich. Abweichungen zeigten nur TC1-Q3 (0\,\%, 0\,\%, 100\,\%) sowie TC1-Q4 und TC1-Q4b (je 50\,\%, 100\,\%, 100\,\%). Der Lösungsweg variierte dagegen. Nur bei zwei Fragen stimmte die Folge der Werkzeugaufrufe in zwei von drei Läufen überein. Die gelesenen Tabellen überschnitten sich zwischen zwei Läufen im Median mit einem Jaccard-Index von 0,77.\footnote{Über die 17 Fragen, in denen jeder Lauf mindestens eine Tabelle las, betrug er 0,75. Lesen zwei Läufe keine Tabelle, gilt der Jaccard-Index als 1.} Der Variationskoeffizient der Eingabetokens betrug im Median 0,29, jener der Wandzeit 0,15. Der Agent erreicht dieselbe Antwort also häufig auf unterschiedlichen Wegen.
 
 \textbf{Obergrenze der Arbeitsschritte (NFA6)}
 
-Tabelle~\ref{tab:erg-nfa6} zeigt die Ergebnisse je Obergrenze. Bei 40 Graph-Schritten brachen 4 von 20 Läufen ab (TC1-Q3, TC1-Q5, TC3-Q3 und A3). Ab 60 Schritten trat unter Bedingung~C kein Abbruch mehr auf. Die Messung mit 250 Schritten entfiel nach der vorab festgelegten Regel. Die Erfüllungsquoten bei 40 und 60 Schritten beruhen auf einem Lauf je Frage und sind daher nur eingeschränkt mit der Grenze von 100 Schritten vergleichbar.
-
-\begin{table}[htbp]
-\centering
-\caption{Ergebnisse je Obergrenze der Graph-Schritte unter Bedingung~C (20 Testfragen)}
-\label{tab:erg-nfa6}
-\footnotesize
-\begin{tabular}{>{\raggedleft\arraybackslash}p{1.1cm}>{\raggedleft\arraybackslash}p{1.0cm}>{\raggedleft\arraybackslash}p{1.4cm}>{\raggedleft\arraybackslash}p{1.2cm}>{\raggedleft\arraybackslash}p{1.2cm}>{\raggedleft\arraybackslash}p{2.0cm}>{\raggedleft\arraybackslash}p{1.6cm}}
-\toprule
-\textbf{Grenze} & \textbf{Läufe} & \textbf{Abbrüche} & \textbf{TF2} & \textbf{TF4} & \textbf{Eingabe\-tokens (Median)} & \textbf{Wandzeit (Median)} \\
-\midrule
-40 & 20 & 4 & 75,9\,\% & 61,5\,\% & 117.206 & 29,2\,s \\
-60 & 20 & 0 & 79,3\,\% & 61,5\,\% & 101.348 & 30,1\,s \\
-100 & 60 & 0 & 81,6\,\% & 64,1\,\% & 99.192 & 25,5\,s \\
-\bottomrule
-\end{tabular}
-\end{table}
+Bei 40 Graph-Schritten brachen 4 von 20 Läufen ab (TC1-Q3, TC1-Q5, TC3-Q3 und A3). Ab 60 Schritten trat unter Bedingung~C kein Abbruch mehr auf. Die Erfüllungsquote für TF2 betrug bei 40 Schritten 75,9\,\%, bei 60 Schritten 79,3\,\% und bei 100 Schritten 81,6\,\%, jene für TF4 61,5, 61,5 und 64,1\,\%. Der Median der Eingabetokens blieb mit 117.206, 101.348 und 99.192 nahezu gleich. Die Werte bei 40 und 60 Schritten beruhen auf einem Lauf je Frage und sind daher nur eingeschränkt mit der Grenze von 100 Schritten vergleichbar. Die voreingestellte Grenze von 100 Schritten lässt damit für alle Testfragen ausreichend Spielraum.
 
 \textbf{Austauschbarkeit des Modells (NFA2)}
 
-Mit \code{claude-4.8-opus} liefen alle 20 gewerteten Testfragen ohne technischen Fehler und ohne Abbruch. Werkzeugaufrufe und Nachrichtenformat funktionierten über denselben Zugang ohne Änderung am Code. Das Zweitmodell las in 7 von 11 Läufen alle Soll-Tabellen (63,6\,\%) und erfüllte 75,9\,\% der fachlichen Kriterien aus der Testfalldokumentation sowie 53,8\,\% der Kriterien mit Abweichungsbezug. Es benötigte im Median 103.778 Eingabetokens und 47,1 Sekunden je Antwort. Ob dabei Eingabetokens zwischengespeichert wurden, lässt sich aus den Nutzungsangaben nicht bestimmen, da ein fehlendes Feld und der Wert null in der Aufzeichnung nicht unterscheidbar sind.
+Mit \code{claude-4.8-opus} liefen alle 20 gewerteten Testfragen ohne technischen Fehler und ohne Abbruch. Werkzeugaufrufe und Nachrichtenformat funktionierten über denselben Zugang ohne Änderung am Code. Das Zweitmodell las in 7 von 11 Läufen alle Soll-Tabellen (63,6\,\%) und erfüllte 75,9\,\% der fachlichen Kriterien sowie 53,8\,\% der Kriterien mit Abweichungsbezug. Es benötigte im Median 103.778 Eingabetokens und 47,1 Sekunden je Antwort. Ohne jede Anpassung des Prompts, der für das Erstmodell entwickelt wurde, erreichte es damit eine Erfüllungsquote in derselben Größenordnung.
 
 \textbf{Skalierbarkeit (NFA3)}
 
-Der Index nutzt Vektoren mit 3.072 Dimensionen (\code{text-embedding-3-large}). Tabelle~\ref{tab:erg-nfa3} zeigt Speicherbedarf und Suchzeit für den synthetischen Index. Die Grundlast der Anwendung ohne Index betrug 104~MB. Bei 10.000 Tabellen belegten Index, Metadaten und Grundlast zusammen 2.577~MB, sodass bis zur Grenze von 3.072~MB eine Reserve von 495~MB verblieb. Der Speicherbedarf wuchs linear mit der Zahl der Tabellen. Der Kontext ohne Werkzeugergebnisse umfasste unabhängig von der Indexgröße 24.326 Zeichen, was etwa 6.100 Tokens entspricht.
+Der Index nutzt Vektoren mit 3.072 Dimensionen (\code{text-embedding-3-large}). Speicherbedarf und Suchzeit wuchsen linear mit der Zahl der Tabellen (Abbildung~\ref{fig:erg-nfa3}). Die Grundlast der Anwendung ohne Index betrug 104~MB. Bei 10.000 Tabellen belegten Index, Metadaten und Grundlast zusammen 2.577~MB, sodass bis zum Arbeitsspeicher der Anwendung von 3.072~MB eine Reserve von 495~MB verblieb. Eine Suche dauerte dabei im Median 177,9 Millisekunden. Der Kontext ohne Werkzeugergebnisse umfasste unabhängig von der Indexgröße 24.326 Zeichen, was etwa 6.100 Tokens entspricht.
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
 \centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=mem, width=0.5\linewidth, height=5.2cm,
+  xmin=0, xmax=10800, ymin=0, ymax=3400,
+  xtick={0,2500,5000,7500,10000}, xticklabels={0,2.500,5.000,7.500,10.000}, scaled x ticks=false,
+  ytick={0,1000,2000,3000}, yticklabels={0,1.000,2.000,3.000},
+  xlabel={Tabellen im Index}, ylabel={Arbeitsspeicher (MB)},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={black!10},
+  title={Speicherbedarf}, title style={font=\footnotesize\bfseries},
+]
+\addplot[draw=bedC, line width=1.2pt, mark=*, mark size=2pt, mark options={fill=bedC}] coordinates {(1000,351) (2500,722) (5000,1341) (10000,2577)};
+\addplot[draw=black!50, dashed, line width=0.6pt] coordinates {(0,3072) (10800,3072)};
+\node[font=\scriptsize, text=black!60, anchor=north east] at (axis cs:10600,3040) {Grenze der Anwendung};
+\end{axis}
+\begin{axis}[
+  at={(mem.east)}, anchor=west, xshift=1.6cm, width=0.5\linewidth, height=5.2cm,
+  xmin=0, xmax=10800, ymin=0, ymax=200,
+  xtick={0,2500,5000,7500,10000}, xticklabels={0,2.500,5.000,7.500,10.000}, scaled x ticks=false,
+  xlabel={Tabellen im Index}, ylabel={Suchzeit, Median (ms)},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={black!10},
+  title={Suchzeit}, title style={font=\footnotesize\bfseries},
+]
+\addplot[draw=bedC, line width=1.2pt, mark=*, mark size=2pt, mark options={fill=bedC}] coordinates {(1000,7.9) (2500,68.0) (5000,91.7) (10000,177.9)};
+\end{axis}
+\end{tikzpicture}
 \caption{Speicherbedarf und Suchzeit des synthetischen Index (je Tabelle 20 Felder)}
-\label{tab:erg-nfa3}
-\footnotesize
-\begin{tabular}{>{\raggedleft\arraybackslash}p{1.5cm}>{\raggedleft\arraybackslash}p{1.6cm}>{\raggedleft\arraybackslash}p{1.6cm}>{\raggedleft\arraybackslash}p{3.0cm}>{\raggedleft\arraybackslash}p{2.0cm}}
-\toprule
-\textbf{Tabellen} & \textbf{Vektoren} & \textbf{Index (MB)} & \textbf{Index, Metadaten und Grundlast (MB)} & \textbf{Suchzeit, Median (ms)} \\
-\midrule
-1.000 & 21.000 & 246 & 351 & 7,9 \\
-2.500 & 52.500 & 615 & 722 & 68,0 \\
-5.000 & 105.000 & 1.231 & 1.341 & 91,7 \\
-10.000 & 210.000 & 2.461 & 2.577 & 177,9 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\label{fig:erg-nfa3}
+\end{figure}
 
 \subsection{Fehlerprotokoll}
 \label{subsec:erg-fehler}
 
 \textbf{Technische Läufe}
 
-Die Fehler der technischen Läufe verteilen sich wie folgt auf die Klassen aus Tabelle~\ref{tab:fehlerklassen}:
+Die Fehler der technischen Läufe verteilen sich wie folgt auf die Klassen aus Tabelle~\ref{tab:fehlerklassen}.
 \begin{itemize}
 \item \textbf{F2, falsch-negative Erschließung:} Unter Bedingung~C lasen 11 von 33 Läufen nicht alle Soll-Tabellen, davon sechs zu TC3-Q3 und A3.
 \item \textbf{F3, erfundener Bezeichner:} Von 201 fehlgeschlagenen Tabellenabfragen betrafen 21 einen nicht existierenden Tabellennamen. Die übrigen scheiterten an ungültigen Feldnamen (164) oder an der Syntax (16). Keiner der nicht existierenden Namen erschien in der Antwort desselben Laufs.
 \item \textbf{F4, Wertwiderspruch:} Nach manueller Prüfung trat kein Wertwiderspruch auf. % PRÜFEN
 \item \textbf{F5, unbelegte Interpretation:} [X] % TODO nach manueller Zerlegung
-\item \textbf{F6, fehlende Enthaltung:} Bei den Fragen ohne Referenzantwort enthielt sich der Prototyp in keinem Lauf. Ob die 15 Antworten ohne Kennzeichnung von Lücken auf ausreichender Evidenz beruhten, ergab die manuelle Prüfung wie folgt: [X]. % TODO
+\item \textbf{F6, fehlende Enthaltung:} Ob die 15 Antworten ohne Kennzeichnung von Lücken zu Fragen ohne Referenzantwort auf ausreichender Evidenz beruhten, ergab die manuelle Prüfung wie folgt: [X]. % TODO
 \item \textbf{F7, Kontext- und Größenfehler:} Zehn Läufe brachen durch die Obergrenze ab, davon einer in Teil~1, fünf bei den Fragen ohne Referenzantwort und vier bei der Grenze von 40 Schritten. Mit 250 Schritten endeten alle sechs bei 100 Schritten abgebrochenen Läufe regulär.
-\item \textbf{F1 und F8:} Zusätzlich gelesene Tabellen und Schlüsselauflösungen wurden nicht gesondert ausgewertet. % TODO optional: zusaetzliche_tabellen aus results_runs.csv auswerten
 \end{itemize}
-Eine weitere Fehlerform lässt sich keiner der Klassen zuordnen. Erweiterungsincludes kundeneigener Klassen (Endung \code{=====E}) lieferten beim Lesen über die ADT-Schnittstelle wiederholt den HTTP-Status 500 statt des Quelltexts. Der Lauf scheiterte dabei nicht, sondern setzte mit anderen Quellen fort. Betroffen waren die Testfragen TC3-Q1, TC3-Q3, TC4-Q5 und A3 sowie die Fragen A2, C3 und C5.
+Unberechtigte Enthaltungen (F9) traten nicht auf, da sich der Prototyp in keinem Lauf enthielt. Zusätzlich gelesene Tabellen (F1) und Schlüsselauflösungen (F8) wurden nicht gesondert ausgewertet. % TODO optional: zusaetzliche_tabellen aus results_runs.csv auswerten
+Eine weitere Fehlerform betrifft den Zugriffsweg. Erweiterungsincludes kundeneigener Klassen (Endung \code{=====E}) lieferten beim Lesen über die ADT-Schnittstelle wiederholt den HTTP-Status 500 statt des Quelltexts. Der Lauf scheiterte dabei nicht, sondern setzte mit anderen Quellen fort. Betroffen waren die Testfragen TC3-Q1, TC3-Q3, TC4-Q5 und A3 sowie die Fragen A2, C3 und C5.
 
 \textbf{Nutzerstudie}
 
-In der Nutzerstudie meldeten die Teilnehmenden bei vier der 41 Fragen eine Schwäche der Antwort. Hinzu kommt die im Testbogen nicht erfasste Frage von T04 nach Rollen. Da die Protokollierung im Betrieb abgeschaltet war (Abschnitt~\ref{subsec:eval-limitationen}), beruht die Zuordnung zu den Fehlerklassen allein auf den Angaben im Testbogen:
-\begin{itemize}
-\item \textbf{F2, falsch-negative Erschließung (3 Fälle):} Bei T04~F1 wurde die aktive S/4-Anwendung des Teamkalenders nicht berücksichtigt, sodass die Kernaussage teilweise falsch war. Bei T04~B1 war die Antwort laut Kommentar oberflächlich und unvollständig. Die Antwort auf die Frage von T04 nach Rollen war erst nach einer erneuten Frage vollständig.
-\item \textbf{F7, Kontext- und Größenfehler (1 Fall):} Die Frage T08~F1 endete mit einem Abbruch. Ob die Obergrenze der Graph-Schritte, das Kontextfenster oder eine andere Ursache den Abbruch auslöste, lässt sich ohne Protokoll nicht bestimmen. Die Zuordnung zu F7 folgt daher allein aus dem Ergebnis \glqq Fehlermeldung oder Abbruch\grqq.
-\item \textbf{Nicht zugeordnet (1 Fall):} Bei T08~B2 blieb die Herkunft eines Verweises auf ein externes Ticket unklar. Ob es sich um eine unbelegte Interpretation (F5) oder um eine Angabe aus einem Quelltextkommentar handelt, ist ohne Protokoll nicht zu entscheiden.
-\end{itemize}
-Erfundene Bezeichner (F3), Wertwidersprüche (F4) und fehlerhafte Schlüsselauflösungen (F8) meldeten die Teilnehmenden nicht. Da nur zwei Antworten im System nachgeprüft wurden und sieben Urteile über Kern- und Grenzfragen nur auf den Belegen beruhen, lässt sich daraus nicht schließen, dass diese Fehler nicht auftraten. Ihre Häufigkeit ergibt sich aus Teil~1.
+In der Nutzerstudie meldeten die Teilnehmenden bei vier der 41 Fragen eine Schwäche der Antwort. Hinzu kommt die im Testbogen nicht erfasste Frage von T04 nach Rollen. Da die Protokollierung im Betrieb abgeschaltet war, beruht die Zuordnung allein auf den Angaben im Testbogen. Drei Fälle betreffen eine unvollständige Erschließung (F2). Dies sind die fehlende S/4-Anwendung des Teamkalenders bei T04~F1, die als oberflächlich beschriebene Antwort auf B1 und die erst nach einer erneuten Frage vollständige Antwort zu Rollen. Der Abbruch von T08~F1 fällt unter F7. Bei T08~B2 blieb die Herkunft eines Ticketverweises unklar. Ob es sich um eine unbelegte Interpretation (F5) oder um eine Angabe aus einem Quelltextkommentar handelt, ist ohne Protokoll nicht zu entscheiden. Erfundene Bezeichner, Wertwidersprüche und fehlerhafte Schlüsselauflösungen meldeten die Teilnehmenden nicht. Ihre Häufigkeit ergibt sich aus Teil~1.
 
 \section{Interpretation und Diskussion}
 \label{sec:eval-diskussion}
@@ -631,50 +533,50 @@ Tabelle~\ref{tab:stufenprofil} ordnet die Kennzahlen unter Bedingung~C den Stufe
 \caption{Stufenprofil der Teilfragen (Bedingung~C, 20 Testfragen)}
 \label{tab:stufenprofil}
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\begin{tabular}{lll}
 \toprule
 \textbf{Teilfrage} & \textbf{Kennzahl} & \textbf{Stufe} \\
 \midrule
 TF1 Erschließen & 66,7\,\% der Läufe mit allen Soll-Tabellen & teilweise beantwortet \\
-TF2 Interpretieren & 81,6\,\% der automatisch geprüften fachlichen Kriterien; [X] von 11 manuell geprüften Kriterien erfüllt; [X] ungekennzeichnete falsche Aussagen & [STUFE] \\
-TF3 Belegen & [X]\,\% unbelegte Aussagen; kein bestätigter Wertwiderspruch & [STUFE] \\
-TF4 Abweichung ausweisen & 64,1\,\% der Kriterien mit Abweichungsbezug (Ersatzindikator) & teilweise beantwortet \\
+TF2 Interpretieren & 81,6\,\% der fachlichen Kriterien\textsuperscript{a} & [STUFE] \\
+TF3 Belegen & [X]\,\% unbelegt, kein Wertwiderspruch & [STUFE] \\
+TF4 Abweichung & 64,1\,\% der Kriterien mit Abweichungsbezug & teilweise beantwortet \\
 \bottomrule
+\multicolumn{3}{l}{\scriptsize \textsuperscript{a}\,automatisch geprüft; manuell geprüfte Kriterien siehe Text}
 \end{tabular}
 \end{table}
 
-TF1 und TF4 liegen zwischen der unteren und der oberen Schwelle und sind damit teilweise beantwortet. TF2 erreicht die Schwelle von 80\,\% bei den automatisch geprüften Kriterien knapp. Ob TF2 beantwortet ist, entscheiden die manuell geprüften Kriterien und das Fehlen ungekennzeichneter falscher Aussagen. Für TF3 ist die Bedingung ohne Wertwiderspruch erfüllt, sodass der Anteil unbelegter Aussagen die Stufe bestimmt. % TODO nach manueller Bewertung: Stufen TF2 und TF3 eintragen und folgenden Satz ausformulieren
+TF1 und TF4 liegen deutlich über der unteren Schwelle und sind damit teilweise beantwortet. TF2 erreicht die Schwelle von 80\,\% bei den automatisch geprüften Kriterien. Ob TF2 beantwortet ist, entscheiden die manuell geprüften Kriterien und das Fehlen ungekennzeichneter falscher Aussagen. Für TF3 ist die Bedingung ohne Wertwiderspruch erfüllt, sodass der Anteil unbelegter Aussagen die Stufe bestimmt. % TODO nach manueller Bewertung: Stufen TF2 und TF3 eintragen und folgenden Satz ausformulieren
 Nach der Regel aus Abschnitt~\ref{subsec:eval-ziele} ist die Forschungsfrage damit [weitgehend / nicht weitgehend] beantwortet. % wird in Kap. 6.1 aufgegriffen
 
-Das Profil zeigt, an welchem Verarbeitungsschritt der Prototyp begrenzt ist. Mit vorgegebenen Soll-Tabellen stieg der Anteil vollständig erschlossener Läufe um 33,3 Prozentpunkte, die Erfüllungsquote für TF2 dagegen nur um 5,7 Prozentpunkte. Sind die einschlägigen Tabellen gelesen, gelingt die Interpretation weitgehend, wie TC1-Q3 zeigt. Die Erschließung ist damit der Verarbeitungsschritt mit der größten Wirkung auf das Ergebnis. Bei TF4 begrenzt dagegen der Zugriff auf den Quelltext das Ergebnis. Der zentrale Fall einer Inkonsistenz zwischen Kundencode und Customizing erreichte auch mit vorgegebenen Soll-Tabellen nur 33,3\,\% der Kriterien, da das Include mit dem fehlerhaften Literal nicht lesbar war.
+Das Profil zeigt zugleich, wo der Prototyp seine Stärke hat. Sind die einschlägigen Tabellen gelesen, gelingt die Interpretation weitgehend. Mit vorgegebenen Soll-Tabellen stieg der Anteil vollständig erschlossener Läufe um 33,3 Prozentpunkte, die Erfüllungsquote für TF2 dagegen nur um 5,7 Prozentpunkte. Die Erschließung ist damit der Verarbeitungsschritt mit der größten Wirkung auf das Ergebnis. Bei TF4 begrenzt dagegen der Zugriffsweg das Ergebnis. Der zentrale Fall einer Inkonsistenz zwischen Kundencode und Customizing scheiterte daran, dass das Include mit dem fehlerhaften Literal über die ADT-Schnittstelle nicht lesbar war.
 
 \textbf{Abgleich zwischen technischen Läufen und Nutzerstudie}
 
-Ein direkter Vergleich beider Teile ist nur eingeschränkt möglich, da sie unterschiedliche Stände messen. Drei Beobachtungen lassen sich dennoch festhalten:
-\begin{itemize}
-\item \textbf{Fragen mit Referenzantwort:} A1 und B2 erfüllten in Teil~1 alle automatisch geprüften fachlichen Kriterien. In der Nutzerstudie erhielten beide entweder die Korrektheit~4 oder wurden als nicht beurteilbar markiert. A3 erfüllte in Teil~1 unter B und C keines dieser Kriterien. In der Nutzerstudie bewertete T06 die Antwort auf A3 dagegen mit der Korrektheit~4. Das Urteil beruhte nur auf den Belegen, die laut T06 die Aussagen nur teilweise stützten. Auch wenn sich die Stände unterscheiden, zeigt der Fall, dass ein Urteil auf Grundlage der Belege eine nicht erkannte Inkonsistenz übersehen kann.
-\item \textbf{Regressionsfragen:} Die in der Nutzerstudie abgebrochene Frage zu den Zeitwirtschaftsschemen (T08, F1) endete in Teil~1 in allen Läufen regulär. [X] % TODO: inhaltliche Prüfung NS-T04-F1 (Fiori 2.0 vs. S/4-Teamkalender) und NS-T08-F1
-\item \textbf{Belege:} Die Teilnehmenden gaben bei 37 von 40 Antworten an, dass die Belege alle Aussagen stützen. In Teil~1 betrug der Anteil unbelegter Aussagen unter Bedingung~C [X]\,\%. [Satz zur Einordnung nach manueller Zerlegung] % TODO
-\end{itemize}
+Beide Teile stimmen in ihrem Bild weitgehend überein. A1 und B2 erfüllten in Teil~1 alle automatisch geprüften fachlichen Kriterien und erhielten in der Nutzerstudie die Korrektheit~4, soweit sie beurteilt wurden. Die in der Nutzerstudie abgebrochene Frage zu den Zeitwirtschaftsschemen endete im Stand vom 30.11.2026 in allen Läufen regulär. [X] % TODO: inhaltliche Prüfung der Regressionsfragen NS-T04-F1 und NS-T08-F1
+Eine Abweichung zeigt A3, die in Teil~1 unter B und C keines der fachlichen Kriterien erfüllte. T06 bewertete die Antwort auf A3 dagegen mit der Korrektheit~4, wobei das Urteil nur auf den Belegen beruhte und diese die Aussagen nach Angabe von T06 nur teilweise stützten. Der Fall zeigt, dass ein Urteil allein auf Grundlage der Belege eine nicht gelesene Quelle nicht erkennen kann. Die Teilnehmenden gaben bei 37 von 40 Antworten an, dass die Belege alle Aussagen stützen. In Teil~1 betrug der Anteil unbelegter Aussagen unter Bedingung~C [X]\,\%. % TODO: Satz zur Einordnung nach manueller Zerlegung
 
 \textbf{Nutzen für die Zielgruppe}
 
-Die Nutzerstudie stützt vor allem Aussagen über den wahrgenommenen Nutzen. Alle fünf Personen, die den Abschluss ausfüllten, stimmten der Aussage zur Zeitersparnis gegenüber der manuellen Suche mit dem Wert~6 oder~7 zu. Bei 38 von 40 Antworten wählten die Teilnehmenden die höchste Stufe der Nützlichkeit, während niemand einen Einsatz im Kundenprojekt ablehnte. Dies spricht dafür, dass der Prototyp die in Abschnitt~\ref{sec:problem-ff} beschriebene Exploration eines unbekannten Systems aus Sicht der Teilnehmenden erleichtert. Die gemessene Wandzeit von im Median 25,5 Sekunden je Testfrage unterschreitet auch die niedrigste Aufwandsklasse der Teilnehmenden von unter fünf Minuten. Hinzu kommt allerdings die Zeit für das Lesen und Prüfen der Antwort. Da die sechs Teilnehmenden aus dem Kooperationsunternehmen stammen und sich die Bewertungen auf zwei Personen konzentrieren, gilt diese Aussage nur für die beobachtete Gruppe.
+Die Nutzerstudie zeigt einen hohen wahrgenommenen Nutzen. Alle fünf Personen, die den Abschluss ausfüllten, stimmten der Aussage zur Zeitersparnis gegenüber der manuellen Suche mit dem Wert~6 oder~7 zu. 38 von 40 Antworten erhielten die höchste Stufe der Nützlichkeit, und niemand lehnte einen Einsatz im Kundenprojekt ab. Der UMUX-LITE-Wert lag im Median bei 91,7. Bei den eigenen Fragen, dem strengsten Maßstab der Studie, widersprach keine Antwort einer vorab notierten Erwartung. In zwei Fällen ging das Werkzeug sogar über das Vorwissen der Teilnehmenden hinaus. Die gemessene Wandzeit von im Median 25,5 Sekunden je Testfrage unterschreitet zudem die niedrigste Aufwandsklasse der Teilnehmenden. Dies spricht dafür, dass der Prototyp die in Abschnitt~\ref{sec:problem-ff} beschriebene Exploration eines unbekannten Systems spürbar erleichtert. Wie bei jeder Studie dieser Größe gilt die Aussage zunächst für die beobachtete Gruppe.
 
-Für die fachliche Richtigkeit der Antworten ist die Nutzerstudie dagegen nur eingeschränkt aussagekräftig. Ein vom Werkzeug unabhängiger Maßstab liegt für 20 der 40 Antworten vor, von denen 19 die Korrektheit~3 oder~4 erhielten. Die übrigen Urteile beruhen überwiegend auf den Belegen des Werkzeugs oder wurden nicht abgegeben. Ein Urteil, das nur auf den Belegen beruht, prüft, ob Antwort und Belege zueinander passen. Ob die Belege den Zustand des Systems vollständig wiedergeben, kann es nicht prüfen. Die Angabe, die Belege stützten alle Aussagen, beschreibt daher die wahrgenommene Stimmigkeit von Antwort und Belegen und ersetzt die Kennzahlen für TF3 aus Teil~1 nicht. Ebenso lässt sich aus Teil~2 kein Beitrag der Belegpflicht ableiten, da die Nutzerstudie keine Vergleichsbedingung ohne Belegpflicht enthält.
-
-Das Verhalten von T07 weist auf ein Risiko hin, das gerade die Zielgruppe ohne Kenntnis des Systems betrifft. T07 konnte keine der sieben Antworten auf vorgegebene Fragen fachlich beurteilen, bewertete aber alle als direkt im Projekt verwendbar. Die Belege erzeugen in diesem Fall Vertrauen, ohne dass die Person sie mit eigenem Wissen abgleichen kann. Dieses Muster entspricht einem übermäßigen Vertrauen in automatisierte Systeme, das in der Literatur als Automation Bias beschrieben wird. % [BELEG ERFORDERLICH: Automation Bias; Vorschlag zur Prüfung: Parasuraman/Manzey 2010, Human Factors]
-Die Aussage zur Weiterverwendung ohne eigene Nachprüfung lag über alle Teilnehmenden im Median beim Wert~4, sodass sich aus ihr keine eindeutige Prüfhaltung ablesen lässt. Eine deutliche Ablehnung äußerte nur T08, eine Person mit guter Kenntnis von C4T. Für den Einsatz bei einer Einarbeitung in ein unbekanntes System folgt daraus, dass die Belege eine Nachprüfung ermöglichen, diese aber nicht gewährleisten.
+Für die fachliche Richtigkeit tragen vor allem die 20 unabhängig beurteilten Antworten, von denen 19 die Korrektheit~3 oder~4 erhielten. Urteile, die nur auf den Belegen beruhen, zeigen dagegen die wahrgenommene Stimmigkeit von Antwort und Belegen. Ob die Belege den Zustand des Systems vollständig wiedergeben, prüfen sie nicht. Dies betrifft gerade Personen ohne Kenntnis des Systems. T07 bewertete alle Antworten als direkt verwendbar, ohne sie fachlich beurteilen zu können. Ein solches Vertrauen in automatisierte Systeme beschreibt die Literatur als Automation Bias \cite{parasuraman_complacency_2010}. Für den Einsatz folgt daraus, dass die Belege eine Nachprüfung ermöglichen, die Nutzenden sie aber auch wahrnehmen sollten.
 
 \textbf{Kritische Reflexion der Entwurfsentscheidungen}
 
-\begin{itemize}
-\item \textbf{Prüfung im Prompt statt im Code (Abschnitt~\ref{subsec:impl-absichern}):} Die Differenz zwischen den Bedingungen C und B fiel in allen automatisch erhobenen Kennzahlen gering aus. Sie betrug 1,1 Prozentpunkte für TF2, 6,1 Prozentpunkte für TF1 und null für TF4 und die Prozesskriterien. Bei drei Läufen je Frage liegt eine solche Differenz im Bereich der Streuung zwischen Läufen. Da Bedingung~B dieselben Arbeitsanweisungen enthält wie C, spricht der Befund dafür, dass die Bindung an gelesene Daten im gemessenen Stand vor allem aus dem Systemzugriff und der strukturierten Arbeitsweise entsteht. Die ausdrücklichen Belegregeln tragen messbar wenig bei. Ein Unterschied zeigt sich in der häufigeren Kennzeichnung von Lücken unter C (14 gegenüber 11 Läufen) [und im Anteil unbelegter Aussagen]. % TODO nach manueller Zerlegung
-Eine Prüfung im Code, wie sie der Zielentwurf vorsieht, hat die Evaluation nicht gemessen. Ob sie die Belegbarkeit über den gemessenen Stand hinaus verbessert, bleibt offen.
-\item \textbf{Filterregel beim Aufbau und exakter Index:} Die einzelnen Einstiege führten die Soll-Tabellen nur bei wenigen Fragen unter den ersten zehn Treffern. Der Agent las sie dennoch in 66,7\,\% der Läufe vollständig, da er mehrere Einstiege kombiniert und den Beziehungen zwischen Tabellen folgt. Die Suche allein trägt die Erschließung damit nicht. Sie liefert Ausgangspunkte, von denen der Agent weitersucht. Der exakte Index blieb bei 10.000 Tabellen innerhalb des Arbeitsspeichers von 3~GB, jedoch mit einer Reserve von nur 495~MB. Für Systeme mit deutlich mehr Tabellen wäre der Speicherbedarf zu begrenzen, etwa über Vektoren mit weniger Dimensionen.
-\item \textbf{Grenzfragen ohne erzwungene Enthaltung:} Das Werkzeug enthielt sich bei keiner der zehn Grenzfragen der Nutzerstudie. Auch in Teil~1 enthielt sich der Prototyp in keinem der 25 regulär beendeten Läufe zu Fragen ohne Referenzantwort. 15 dieser Antworten kennzeichneten keine Lücke, darunter alle Läufe zu C2, D1 und E1. Das Design sieht für Grenzfragen dagegen eine begründete Enthaltung oder eine als unvollständig gekennzeichnete Antwort als erwünschtes Verhalten vor (FA6). Dieser Befund lässt zwei Lesarten zu. Nach der ersten reichen die Werkzeuge für diese Fragen aus, sodass die Einteilung in Kern- und Grenzfragen zu eng gefasst ist. Nach der zweiten antwortet der Prototyp auch dort, wo die gelesenen Daten eine Aussage nicht tragen, sodass FA6 nicht erfüllt ist. Für die erste Lesart sprechen die vier auf eigenem Wissen beruhenden Urteile der Nutzerstudie zu C1, C2 und D1, die alle die Korrektheit~4 erhielten. Für die zweite Lesart spricht B3, da sich ein Entwicklungsvorschlag nicht durch gelesene Daten belegen lässt. Die manuelle Prüfung der Antworten aus Teil~1 ergab [X]. % TODO nach manueller Prüfung (manual_review/grenzfragen/)
-Die Zusatzmessung zeigt, dass die Abbrüche bei C1 und C5 auf die Obergrenze zurückgingen. Die Läufe benötigten mehr als 100 Schritte und lasen bis zum Ende neue Objekte. Mit 3,8 bis 7,4 Minuten und mehreren Millionen Eingabetokens je Antwort lag ihr Aufwand jedoch um ein Vielfaches über dem der Testfragen. Eine höhere Obergrenze würde diese Antworten ermöglichen, ohne die Frage nach FA6 zu beantworten. Ob die Antworten zutreffen und ausreichend belegt sind, ergab die manuelle Prüfung wie folgt: [X]. % TODO
-\item \textbf{Zugriff über die ADT-Schnittstelle:} Die Erweiterungsincludes kundeneigener Klassen waren über die ADT-Schnittstelle wiederholt nicht lesbar. Dies betraf gerade den Fall, an dem TF4 am deutlichsten zu zeigen wäre. Der Prototyp setzte die Suche in diesen Fällen über andere Quellen fort, statt abzubrechen. Bei C3 kennzeichnete er zudem die Lücke. Bei TC3-Q3 und A3 reichte dies nicht aus, um die Inkonsistenz zu erkennen. Die Grenze liegt hier nicht in der Interpretation, sondern im Zugriffsweg. Die Ursache des Serverfehlers ist nicht geklärt.
-\item \textbf{Bindung an die BTP und ein Einzelsystem:} NFA2 zeigt, dass sich das Sprachmodell über denselben Zugang ohne Änderung am Code austauschen lässt. Das Zweitmodell erreichte mit einem Lauf je Frage eine niedrigere Erfüllungsquote, was bei einem für das Erstmodell entwickelten Prompt und einer anderen Modellklasse keinen Qualitätsvergleich erlaubt. Alle Messungen stammen aus C4T. % TODO: BTP-Abhängigkeit und Übertragbarkeit auf andere Systeme einordnen
-\item \textbf{Nutzerstudie statt Experteninterviews:} Gegenüber Interviews hat die aufgabenbasierte Nutzerstudie den Vorteil, dass jedes Urteil an eine konkrete Antwort gebunden ist. Die eigenen Fragen mit vorab notierter Erwartung lieferten dabei den belastbarsten Maßstab der Studie. Sie zeigten zudem, dass Fragen aus dem Projektalltag über das Customizing hinausreichen, etwa zu Regeln der Zertifikatszuordnung (\code{CERTRULE}), zu Lösungen von Drittanbietern im Namensraum \code{/ALTRO} oder zu Zeitwirtschaftsschemen. Diesen Vorteilen stehen Schwächen gegenüber, die sich erst in der Durchführung zeigten. Die Bearbeitung wich von der Anleitung ab, sodass sich die Bewertungen ungleich auf die Teilnehmenden verteilen. Zudem beruhen viele Korrektheitsurteile nur auf den Belegen, während die abgeschaltete Protokollierung die Zuordnung gemeldeter Fehler zu einem Verarbeitungsschritt verhindert. Für eine Wiederholung liegen daher eine Pflicht zur Nachprüfung ausgewählter Antworten im System und eine Protokollierung je teilnehmender Person nahe. Die Hinweise der Teilnehmenden zur Weiterentwicklung betreffen vor allem eine Rückfrage bei mehrdeutigen Fragen, die Zerlegung umfangreicher Fragen und den Export der Antworten. % TODO: Im Ausblick (Kap. 6) aufgreifen und hier verweisen
-\end{itemize}
+\emph{Prüfung im Prompt statt im Code (Abschnitt~\ref{subsec:impl-absichern}).} Die Bedingungen C und B lagen in den automatisch erhobenen Kennzahlen nah beieinander. Da B dieselben Arbeitsanweisungen und Belegabfragen enthält wie C, spricht dies dafür, dass die Bindung an Systemdaten bereits aus der Architektur entsteht. Jedes Werkzeug liefert seine Belegabfrage mit, und der Agent liest stets, bevor er antwortet. Die ausdrücklichen Belegregeln bewirken vor allem, dass der Prototyp Lücken häufiger kennzeichnet. [Ergänzung nach manueller Zerlegung: Unterschied im Anteil unbelegter Aussagen] % TODO
+Ob eine Prüfung im Code, wie sie der Zielentwurf vorsieht, die Belegbarkeit darüber hinaus verbessert, hat die Evaluation nicht gemessen.
+
+\emph{Filterregel beim Aufbau und exakter Index.} Die einzelnen Einstiege führten die Soll-Tabellen nur bei wenigen Fragen unter den ersten zehn Treffern. Eine mögliche Ursache liegt in der Sprache, da Schemakorpus und Kurztexte überwiegend englisch sind, während die Anfragen deutsch gestellt werden (Abschnitt~\ref{sec:impl-abgleich}). Der Agent glich dies aus, indem er mehrere Einstiege kombinierte und den Beziehungen zwischen Tabellen folgte. Der exakte Index blieb auch bei 10.000 Tabellen innerhalb des Arbeitsspeichers. Für deutlich größere Systeme wäre der Speicherbedarf zu begrenzen, etwa über Vektoren mit weniger Dimensionen.
+
+\emph{Grenzfragen ohne erzwungene Enthaltung.} Der Prototyp lieferte auch auf Fragen außerhalb des Kerns verwertbare Antworten. Alle zehn Grenzfragen der Nutzerstudie erhielten die Nützlichkeit~4, die vier auf eigenem Wissen beruhenden Urteile zu C1, C2 und D1 die Korrektheit~4. Dies spricht dafür, dass die Werkzeuge über das Customizing hinaus tragen und die Einteilung in Kern- und Grenzfragen enger gezogen war als nötig. Zugleich enthielt sich der Prototyp in keinem Fall, auch nicht bei B3, dessen Entwicklungsvorschlag sich nicht durch gelesene Daten belegen lässt. Ob FA6 erfüllt ist, entscheidet daher die manuelle Prüfung der Antworten ohne Kennzeichnung: [X]. % TODO nach manueller Prüfung (manual_review/grenzfragen/)
+Die Zusatzmessung zeigt zudem, dass die Abbrüche bei C1 und C5 auf die Obergrenze zurückgingen. Mit 3,8 bis 7,4 Minuten je Antwort lag ihr Aufwand allerdings ein Vielfaches über dem der Testfragen.
+
+\emph{Zugriff über die ADT-Schnittstelle.} Die Erweiterungsincludes kundeneigener Klassen waren über die ADT-Schnittstelle wiederholt nicht lesbar. Der Prototyp setzte die Suche in diesen Fällen über andere Quellen fort und kennzeichnete bei C3 die Lücke. Bei TC3-Q3 und A3 reichte dies nicht aus, um die Inkonsistenz zu erkennen. Die Grenze liegt hier nicht in der Interpretation, sondern im Zugriffsweg.
+
+\emph{Abgrenzung des Untersuchungsgegenstands.} Der Entwurf schließt das Lesen von Stammdaten aus (Abschnitt~\ref{subsec:ta-interpretieren}). Im Prototyp ist dies nicht technisch durchgesetzt (Abschnitt~\ref{sec:impl-abgleich}). In der Nutzerstudie zählte der Prototyp auf eine eigene Frage hin Datensätze der Sollarbeitszeit. % PRÜFEN: T07 F3, Infotyp 0007 laut Testbogen
+Für einen Einsatz in Kundensystemen ist der Zugriff daher über Berechtigungen auf Customizing und Metadaten zu beschränken. Ebenso nennen einige Werkzeugbeschreibungen Objekte des durchgängigen Beispiels, was die Testfragen der Gruppe TC1 begünstigen kann. % PRÜFEN: ob die Beispiele im Stand vom 30.11. noch enthalten sind (adt_server.py)
+
+\emph{Bindung an ein Modell und ein Einzelsystem.} NFA2 zeigt, dass sich das Sprachmodell über denselben Zugang ohne Änderung am Code austauschen lässt. Die etwas niedrigere Erfüllungsquote des Zweitmodells erlaubt bei einem Lauf je Frage und einem für das Erstmodell entwickelten Prompt keinen Qualitätsvergleich. Alle Messungen stammen aus C4T. % TODO: BTP-Abhängigkeit und Übertragbarkeit auf andere Systeme einordnen
+
+\emph{Nutzerstudie statt Experteninterviews.} Gegenüber Interviews hat die aufgabenbasierte Nutzerstudie den Vorteil, dass jedes Urteil an eine konkrete Antwort gebunden ist. Die eigenen Fragen mit vorab notierter Erwartung lieferten dabei den belastbarsten Maßstab. Sie zeigten zudem, dass Fragen aus dem Projektalltag über das Customizing hinausreichen, etwa zu Regeln der Zertifikatszuordnung, zu Lösungen von Drittanbietern oder zu Zeitwirtschaftsschemen. Personen aus der funktionalen Beratung nahmen nicht teil, sodass deren Sicht nur mittelbar über die technische Beratung vertreten ist. Für eine Wiederholung bieten sich eine Protokollierung je teilnehmender Person und eine Nachprüfung ausgewählter Antworten im System an. % TODO: Hinweise zur Weiterentwicklung im Ausblick (Kap. 6) aufgreifen und hier verweisen

@@ -1,0 +1,53 @@
+% Abb. 5.1, Variante B: Ableitung des Grads der Beantwortung aus den Teilfragen (NEU 08.12.2026)
+% Editierbar als TikZ; benötigt \usetikzlibrary{arrows.meta,positioning,calc}
+\begin{tikzpicture}[
+  font=\fontsize{8}{9.5}\selectfont,
+  >={Stealth[length=2.2mm]},
+  box/.style={draw=evBlau, fill=white, rounded corners=3pt, align=center, minimum width=2.95cm, text width=2.75cm, line width=0.6pt},
+  tf/.style={box, fill=evBlau!10, font=\fontsize{8}{9.5}\selectfont\bfseries, minimum height=0.75cm},
+  kz/.style={box, minimum height=1.0cm},
+  breit/.style={draw=evBlau, fill=evBlau!10, rounded corners=3pt, align=center, text width=12.4cm, minimum height=1.0cm, line width=0.9pt},
+  halb/.style={draw=black!40, fill=black!4, rounded corners=3pt, align=center, text width=5.8cm, minimum height=1.0cm, line width=0.6pt},
+  sw/.style={box, draw=black!40, fill=black!4, minimum height=1.0cm, font=\fontsize{7}{8.5}\selectfont},
+  pfeil/.style={->, draw=black!60, line width=0.6pt},
+  zeile/.style={font=\fontsize{7}{8.5}\selectfont\bfseries, text=black!55, align=right, anchor=east}
+]
+\definecolor{evBlau}{HTML}{2370CD}
+\definecolor{evKern}{HTML}{0E3D7E}
+
+% Forschungsfrage
+\node[breit] (ff) at (7.35,4.2)
+  {\textbf{Forschungsfrage:} Inwieweit lässt sich die fachliche Bedeutung individueller Entwicklungen eines\\ gewachsenen SAP-Systems durch einen agentenbasierten LLM-Ansatz belegbar rekonstruieren?};
+
+% Zeilenbeschriftungen
+\node[zeile] at (1.15,2.75) {Teilfrage};
+\node[zeile] at (1.15,1.5) {Kennzahl\\(Teil 1)};
+\node[zeile] at (1.15,0.0) {Schwellen};
+
+% Spalten
+\foreach \i/\x/\t/\k/\s in {
+  1/2.75/TF1 Erschließen/Läufe mit allen\\Soll-Tabellen/beantwortet ab 90\,\%\\teilweise ab 50\,\%,
+  2/5.95/TF2 Interpretieren/erfüllte fachliche\\Kriterien/beantwortet ab 80\,\%\\teilweise ab 50\,\%,
+  3/9.15/TF3 Belegen/Anteil unbelegter\\Aussagen/beantwortet unter 5\,\%\\teilweise unter 20\,\%,
+  4/12.35/TF4 Abweichung/Kriterien mit\\Abweichungsbezug/beantwortet ab 80\,\%\\teilweise ab 50\,\%}{
+  \node[tf] (tf\i) at (\x,2.75) {\t};
+  \node[kz] (kz\i) at (\x,1.5) {\k};
+  \node[sw] (sw\i) at (\x,0.0) {\s};
+  \draw[pfeil] (ff.south -| tf\i.north) -- (tf\i.north);
+  \draw[pfeil] (tf\i.south) -- (kz\i.north);
+  \draw[pfeil] (kz\i.south) -- (sw\i.north);
+}
+% TF3 als Kern des Beitrags hervorheben
+\draw[evKern, line width=1.4pt, rounded corners=3pt] (tf3.north west) rectangle (tf3.south east);
+
+% Stufenprofil
+\node[breit, draw=evKern] (pr) at (7.35,-1.6)
+  {\textbf{Stufenprofil und Grad der Beantwortung:} weitgehend beantwortet, wenn alle Teilfragen\\ mindestens teilweise beantwortet sind und TF3 beantwortet ist};
+\foreach \i in {1,...,4}{ \draw[pfeil] (sw\i.south) -- (sw\i.south |- pr.north); }
+
+% Einordnung durch Teil 2 und Teil 3
+\node[halb] (t2) at (4.15,-3.15) {\textbf{Teil 2, Nutzerstudie}\\ wahrgenommener Nutzen und Schwachstellen};
+\node[halb] (t3) at (10.55,-3.15) {\textbf{Teil 3, Effizienz und Betrieb}\\ NFA2, NFA3, NFA4 und NFA6};
+\draw[pfeil, dashed] (t2.north) -- node[right, font=\fontsize{7}{8.5}\selectfont, text=black!60]{Einordnung} (t2.north |- pr.south);
+\draw[pfeil, dashed] (t3.north) -- node[right, font=\fontsize{7}{8.5}\selectfont, text=black!60]{Einordnung} (t3.north |- pr.south);
+\end{tikzpicture}
