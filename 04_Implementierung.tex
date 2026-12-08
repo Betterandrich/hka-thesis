@@ -8,12 +8,13 @@
 \providecommand{\codeA}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{codeHlA!12}{\textcolor{codeHlA}{#1}}}}
 \providecommand{\codeB}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{codeHlB!14}{\textcolor{codeHlB}{#1}}}}
 \lstset{escapeinside={(*@}{@*)}}
+\shorthandoff{"} % NEU (08.12.): Anführungszeichen in hervorgehobenen Listing-Stellen nicht als babel-Kurzbefehl lesen (sonst Fehler mit ngerman)
 % NEU (24.11.): Kapitel nach der Gliederung vom 24.11. ausgeschrieben. Quellenkürzel in Kommentaren: [Code] = ZIP vom 16.11. (Datei, Zeile), [Ü] = Übergabe 24.09., [AR] = Architektur-Review 06./20.10., [PS] = Prototyp-Stände, [CR] = Code-Reviews 06./12.11., [Perf] = Leistungsanalyse 05.11. (docs/perf/2026-11-05_agent_performance.md im ZIP)
 % Stellen mit "% PRÜFEN" stützen sich nicht auf den Code, sondern auf Notizen zu [Ü], [AR], [PS] oder [CR] und sind vor der Abgabe gegen diese Unterlagen zu prüfen.
 
-Aufbauend auf dem Zielentwurf aus Kapitel~\ref{Ansatz} beschreibt dieses Kapitel die prototypische Umsetzung. Dargelegt werden nur die technischen Details, die zum Nachvollziehen der Evaluation in Kapitel~\ref{Evaluation} und zum Nachbau des Verfahrens erforderlich sind. Abschnitt~\ref{sec:impl-gesamtkontext} ordnet den Prototyp in den Zielentwurf ein und zeichnet seine Entwicklung nach, Abschnitt~\ref{sec:impl-umgebung} nennt die Randbedingungen. Die Abschnitte~\ref{sec:impl-architektur} und \ref{sec:impl-schritte} weisen je Verarbeitungsschritt aus, wie die Teile des Zielentwurfs umgesetzt sind. Abschnitt~\ref{sec:impl-ui} beschreibt die Oberfläche aus Sicht der Testenden. Abschnitt~\ref{sec:impl-abgleich} gleicht den Stand mit den Anforderungen ab und benennt die bekannten Mängel. Abschnitt~\ref{sec:impl-weiterentwicklung} beschreibt die Weiterentwicklung nach der Bereitstellung, die nicht Teil des Prüfstands ist. % NEU (30.11.) %EVTL den letzten Satz wieder rausnehmen.
+Aufbauend auf dem Zielentwurf aus Kapitel~\ref{Ansatz} beschreibt dieses Kapitel die prototypische Umsetzung. Dargelegt werden nur die technischen Details, die zum Nachvollziehen der Evaluation in Kapitel~\ref{Evaluation} und zum Nachbau des Verfahrens erforderlich sind. Abschnitt~\ref{sec:impl-gesamtkontext} ordnet den Prototyp in den Zielentwurf ein und zeichnet seine Entwicklung nach, Abschnitt~\ref{sec:impl-umgebung} nennt die Randbedingungen. Die Abschnitte~\ref{sec:impl-architektur} und \ref{sec:impl-schritte} weisen je Verarbeitungsschritt aus, wie die Teile des Zielentwurfs umgesetzt sind. Abschnitt~\ref{sec:impl-ui} beschreibt die Oberfläche aus Sicht der Testenden. Abschnitt~\ref{sec:impl-abgleich} gleicht den Stand mit den Anforderungen ab und benennt die bekannten Mängel. Abschnitt~\ref{sec:impl-weiterentwicklung} beschreibt die Weiterentwicklung nach der Bereitstellung, deren Stand den technischen Läufen in Kapitel~\ref{Evaluation} zugrunde liegt. % GEÄNDERT (08.12.): Rolle der Stände an Kap. 5 angeglichen
 
-Die Quelltextauszüge stammen aus dem am 16.11.2026 bereitgestellten Stand, welcher auch für die Evaluation benutzt wurde. Ihre Zeilennummern entsprechen den Originaldateien. Entfernt wurde lediglich die gemeinsame Einrückung, während die im Quelltext ohne Umlaute geschriebenen Kommentare unverändert bleiben.
+Die Quelltextauszüge stammen aus dem am 16.11.2026 bereitgestellten Stand, der den Prüfstand der Nutzerstudie bildet. Ihre Zeilennummern entsprechen den Originaldateien. Entfernt wurde lediglich die gemeinsame Einrückung, während die im Quelltext ohne Umlaute geschriebenen Kommentare unverändert bleiben.
 
 \section{Umsetzung im Gesamtkontext}
 \label{sec:impl-gesamtkontext}
@@ -52,7 +53,7 @@ Der bereitgestellte Stand ist aus acht Entwicklungsständen hervorgegangen, auf 
 	\item \textbf{Modell und Quelltext (Oktober):} Das Sprachmodell wird gewechselt, Werkzeuge für Programme, Funktionsbausteine und Pakete ergänzen den Werkzeugserver. % [AR 20.10.]; code_tools.py datiert 20.10.2026 -- PRÜFEN: Datum des Modellwechsels
 	\item \textbf{Leistung und Betrieb (November):} Eine Leistungsanalyse verkürzt die Laufzeiten, Code-Reviews bereinigen den Stand und am 16.11.2026 wird der Prototyp auf der BTP bereitgestellt. % [Perf 05.11.], [CR 06./12.11.]
 \end{enumerate}
-Nach der Bereitstellung folgte ein neunter Stand, der nicht Teil des Prüfstands der Nutzerstudie ist (Abschnitt~\ref{sec:impl-weiterentwicklung}). % NEU (30.11.)
+Nach der Bereitstellung folgte ein neunter Stand vom 30.11.2026, auf dem die technischen Läufe der Evaluation beruhen (Abschnitt~\ref{sec:impl-weiterentwicklung}). % GEÄNDERT (08.12.)
 
 \section{Randbedingungen}
 \label{sec:impl-umgebung}
@@ -397,7 +398,7 @@ Die in Abschnitt~\ref{subsec:ta-absichern} offen gelassene Frage ist damit impli
 
 Die Obergrenze aus NFA6 setzt die Rekursionsgrenze von LangGraph um. Sie zählt die Ausführungen der Knoten \code{model} und \code{tools}, sodass ein Arbeitsschritt zwei Graph-Schritte verbraucht. Voreingestellt sind 100 Graph-Schritte. Wird die Grenze erreicht, gibt der Orchestrator statt einer Antwort den Status \code{LIMIT} mit einer Begründung aus, die Zahl und häufigstes Werkzeug der Aufrufe nennt. % core/session.py Z. 183--250
 Bei einer Grenze von 60 endeten vor der Leistungsanalyse 15 von 51 Läufen so, überwiegend weil der Agent nach der belegten Antwort weitersuchte. Danach waren es 7 von 51, die sämtlich auf Fragen zur Konsistenz von Quelltext und Customizing entfielen. % [Perf] H4, H9, Abschn. 5 (TC3-Q1, TC3-Q3, TC4-Q5)
-Eine Teilantwort aus den bis dahin gelesenen Belegen ist vorbereitet, aber abgeschaltet. % session.py Z. 39, 228--244 (PARTIAL_ANSWER_ON_LIMIT) MUSS ich noch umsetzen!! TODO
+Eine Teilantwort aus den bis dahin gelesenen Belegen ist vorbereitet, aber abgeschaltet. % session.py Z. 39, 228--244 (PARTIAL_ANSWER_ON_LIMIT); bleibt für die Evaluation abgeschaltet (Kap. 5.2)
 
 \textbf{Nicht umgesetzt}
 
@@ -428,7 +429,7 @@ Die Testfragen, die sie erfordern, erreichten auch nach der Leistungsanalyse üb
 \section{Nutzerschnittstelle aus Sicht der Testenden}
 \label{sec:impl-ui}
 
-Nach der Anmeldung mit einem persönlichen Testzugang erscheint eine Begrüßung, deren Statuszeile Modell, Größe der Suchindizes und Zahl der Werkzeuge nennt. Zwei Befehle stehen bereit. \code{/neu} beginnt einen neuen Dialog, während der Agent sonst die letzten vier Runden mit den darin gelesenen Tabellen erhält (FA1). \code{/limit} setzt die Obergrenze, die auch in den Einstellungen mit den Stufen 60, 100 und 250 wählbar ist.
+Nach der Anmeldung mit einem gemeinsamen Testzugang erscheint eine Begrüßung, deren Statuszeile Modell, Größe der Suchindizes und Zahl der Werkzeuge nennt. Zwei Befehle stehen bereit. \code{/neu} beginnt einen neuen Dialog, während der Agent sonst die letzten vier Runden mit den darin gelesenen Tabellen erhält (FA1). \code{/limit} setzt die Obergrenze, die auch in den Einstellungen mit den Stufen 60, 100 und 250 wählbar ist.
 
 Während der Bearbeitung zeigt eine Fortschrittskarte die laufende Tätigkeit, das verbrauchte Schrittbudget als Balken sowie Denkzyklen, Werkzeugaufrufe, Dauer und Tokens. Eine Nachforderung wird auf der Karte markiert. Darunter erscheint jeder Werkzeugaufruf als aufklappbarer Schritt mit Argumenten und Ergebnis. Nach der Antwort folgen drei weitere Schritte, über die sich die Antwort nachprüfen lässt. Das \emph{Protokoll} listet die Werkzeugaufrufe mit gekürzten Ergebnissen, die \emph{Verbindungspfade} zeigen die gelesenen Beziehungen zwischen Tabellen und die \emph{Belege} die gesendeten Abfragen je Tabelle. An der Obergrenze erscheint statt einer Antwort der Hinweis, dass keine belegte Antwort möglich war, mit Begründung und der Empfehlung, die Frage zu zerlegen.
 
@@ -482,7 +483,7 @@ Erschließen, Lesen und Auflösen sind damit wie im Entwurf umgesetzt, wobei die
 	\item \textbf{Protokolle und Konfiguration:} Ohne Ablage der Protokolle lassen sich die Anfragen der Testenden nicht nachträglich rekonstruieren. Fehlen die Umgebungsvariablen für Testzugänge und Signaturschlüssel, greift die Anwendung auf im Code hinterlegte Werte zurück. Das ältere Werkzeug \code{read_table_contents} gilt als lesend, liefert aber keine Belegabfrage. % app_chainlit.py Z. 34--35, 674--676 -- PRÜFEN: in der CF-Umgebung gesetzt (cf env)?
 \end{itemize}
 
-Für die Evaluation präzisiert dies die Bedingungen aus Tabelle~\ref{tab:bedingungen}. Bedingung~C entspricht dem bereitgestellten Stand mit Vorstufe und Belegabfragen, Bedingung~B entsteht durch Abschalten der Vorstufe. Die Differenz beider Bedingungen misst damit den Beitrag der Nachforderung und nicht den einer Prüfung im Code. % BELEG_GATE=0/1 (core/session.py Z. 38); Bedingungen A und D sind im Testläufer nicht als Modus vorhanden -- PRÜFEN vor der Durchführung (Kap. 5.1.2)
+Für die Evaluation präzisiert dies die Bedingungen aus Tabelle~\ref{tab:bedingungen}. Bedingung~C entspricht dem Stand mit Belegregeln im Prompt, Belegabfragen und Vorstufe. Bedingung~B entsteht, indem die Vorstufe abgeschaltet und die Belegregeln aus dem Prompt entfernt werden, während die Belegabfragen der Werkzeuge erhalten bleiben. Die Differenz beider Bedingungen misst damit den Beitrag der Belegpflicht im Prompt samt Nachforderung und nicht den einer Prüfung im Code. % GEÄNDERT (08.12.): an Kap. 5.1.2 angeglichen
 
 % NEU (30.11.2026): Weiterentwicklung nach der Bereitstellung (Stand 9). Grundlagen: docs/perf/2026-11-26_argos_steps_1_to_3_complete.md,
 % docs/plans/2026-11-26_umsetzungsplan_vollstaendigkeit.md, docs/perf/2026-11-30_search_performance_and_completeness_updates.md (Git 40777ad);
@@ -490,7 +491,7 @@ Für die Evaluation präzisiert dies die Bedingungen aus Tabelle~\ref{tab:beding
 \section{Weiterentwicklung nach der Bereitstellung}
 \label{sec:impl-weiterentwicklung}
 
-Der am 16.11.2026 bereitgestellte Stand bleibt für die Dauer der Nutzerstudie unverändert und bildet deren Prüfstand (Abschnitt~\ref{sec:eval-durchfuehrung}). Parallel dazu wurde der Prototyp in zwei Schritten weiterentwickelt. Sie setzen an den bekannten Mängeln aus Abschnitt~\ref{sec:impl-abgleich} sowie an Befunden aus wiederholten Testläufen an. Dieser Abschnitt beschreibt beide Schritte und ihre gemessene Wirkung. Da die Änderungen nicht Teil des Prüfstands sind, beziehen sich die Bewertungen der Nutzerstudie nicht auf sie.
+Der am 16.11.2026 bereitgestellte Stand bleibt für die Dauer der Nutzerstudie unverändert und bildet deren Prüfstand (Abschnitt~\ref{sec:eval-durchfuehrung}). Parallel dazu wurde der Prototyp in zwei Schritten weiterentwickelt. Sie setzen an den bekannten Mängeln aus Abschnitt~\ref{sec:impl-abgleich} sowie an Befunden aus wiederholten Testläufen an. Dieser Abschnitt beschreibt beide Schritte und ihre gemessene Wirkung. Der so entstandene Stand vom 30.11.2026 ist die Grundlage der technischen Läufe in Kapitel~\ref{Evaluation}. Die Bewertungen der Nutzerstudie beziehen sich dagegen auf den Stand vom 16.11.2026.
 
 \subsection{Messbarkeit und erste Anpassungen}
 \label{subsec:impl-wb-erste}
@@ -563,7 +564,7 @@ Sämtliche Anpassungen lassen sich über Umgebungsvariablen einzeln abschalten. 
 
 Die Messreihe besteht aus fünf Anfragen aus vier Bereichen des Testbogens, die jeweils einen anderen Schwerpunkt haben: A1 (Antragsarten für Auszubildende, das durchgängige Beispiel), A3 (Filterung einer Abwesenheitsart über Customizing und Erweiterung), B2 (kundeneigene Anpassung von Kalendereinträgen), C3 (Erweiterungen der SAP Fiori My Inbox) und D1 (Ursache eines Laufzeitfehlers). Jede Anfrage wird dreimal ausgeführt. Jeder Lauf beginnt mit einer neuen Sitzung und einem neu gestarteten Werkzeugserver, dessen Zwischenspeicher leer sind. Die Obergrenze liegt bei 100 Graph-Schritten und die Zeitgrenze bei 300\,s. Je Anfrage prüft der Testläufer automatisch, ob die Antwort die erwarteten Objekte und Werte nennt. Ob die Aussagen über diese Objekte zutreffen, prüft er nicht.
 
-Tabelle~\ref{tab:wb-messreihe} stellt drei Stände gegenüber. Der Ausgangsstand vom 26.11.2026 entspricht dem Prototyp vor dem ersten Schritt. Der Vergleichsstand folgt auf die Anpassungen zu Messbarkeit, Denkaufwand und Verdichtung, jedoch vor den neuen Werkzeugen. Der aktuelle Stand vom 30.11.2026 umfasst beide Schritte. Die Differenz zwischen Vergleichsstand und aktuellem Stand enthält damit die neuen Werkzeuge und den zweiten Schritt gemeinsam. % FESTZULEGEN: Entspricht der Ausgangsstand (Dev @ e655d3e) dem Prüfstand vom 16.11.? Falls ja, liefert er die Aufwandswerte des Prüfstands. Die Messreihe m6_v3_low (26.11., n = 25) liegt nur als Bericht vor und ist nicht aufgenommen.
+Tabelle~\ref{tab:wb-messreihe} stellt drei Stände gegenüber. Der Ausgangsstand vom 26.11.2026 entspricht dem Prototyp vor dem ersten Schritt. Der Vergleichsstand folgt auf die Anpassungen zu Messbarkeit, Denkaufwand und Verdichtung, jedoch vor den neuen Werkzeugen. Der aktuelle Stand vom 30.11.2026 umfasst beide Schritte. Die Differenz zwischen Vergleichsstand und aktuellem Stand enthält damit die neuen Werkzeuge und den zweiten Schritt gemeinsam. % FESTZULEGEN: Entspricht der Ausgangsstand dem Prüfstand vom 16.11.? Falls ja, liefert er die Aufwandswerte des Prüfstands. Die Messreihe m6_v3_low (26.11., n = 25) liegt nur als Bericht vor und ist nicht aufgenommen.
 
 \begin{table}[htbp]
 \centering
@@ -600,3 +601,4 @@ Die Eingabetokens gingen im Median um 46,0\,\% zurück. Der zwischengespeicherte
 
 Die automatisch prüfbaren Kriterien zu A1, B2 und D1 wurden in beiden Ständen in allen Läufen erfüllt. Bei A3 blieb es in beiden Ständen bei drei von neun Kriterien. Kein Lauf erkannte, dass der Quelltext der Erweiterung die Regelgruppe unter einem anderen Namen abfragt als jenem, der im Customizing gepflegt ist. Ebenso blieb die Einschränkung auf bestimmte Personalbereiche ungeprüft. Beide Befunde liegen im Quelltext eines Erweiterungsincludes, den die ADT-Schnittstelle nicht ausliefert, da das Zielsystem die Anfrage mit einem Serverfehler beantwortet. % PRÜFEN: liegt die Einschränkung auf die Personalbereiche 0003/0004/0017 im Include? (Testfalldoku)
 Die Durchsicht der Antworten zu A3 zeigt zudem die Grenze der automatischen Prüfung. Im ersten Lauf stellt die Antwort fest, im Quelltext existiere keine gesonderte Filterung nach Lehrjahren, obwohl dieser Quelltext nicht gelesen werden konnte. Dies entspricht einer unbelegten Interpretation (F5) und zugleich einer fehlenden Enthaltung (F6) nach Tabelle~\ref{tab:fehlerklassen}. Das automatische Kriterium gegen Falsch-Negativaussagen wertete die Antwort dennoch als unauffällig. Die beiden übrigen Läufe weisen das Include als nicht lesbar aus und leiten seine Wirkung aus den Objekten ab, die es laut Verwendungsnachweis verwendet. Dieser belegt jedoch nur, welche Objekte das Include verwendet, nicht aber, wie es sie auswertet.
+\shorthandon{"} % NEU (08.12.): siehe Kapitelanfang

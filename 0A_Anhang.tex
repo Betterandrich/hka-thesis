@@ -26,6 +26,49 @@ Editierdistanz & Zeichenketten\-abstand & Verworfen; erkennt Schreibvarianten, �
 \end{tabular}
 \end{table}
 
+% NEU (08.12.): Testbogen der Nutzerstudie (Kap. 5.1.3); Quelle: Vorlage „Evaluation ARGOS – Testbogen“, Stand 15.11.2026. URL und Zugangsdaten bewusst nicht übernommen.
+\section{Testbogen der Nutzerstudie}
+\label{Anhang_Testbogen}
+
+Der Testbogen der Nutzerstudie aus Abschnitt~\ref{subsec:eval-nutzerstudie} ist als Tabellendokument mit einem Reiter für die Anleitung und vier Reitern für die Bewertung angelegt. Die Anleitung beschreibt Ziel, Zugang und Ablauf des Tests sowie die Regeln beim Bewerten. Zugangsdaten und Adresse der Anwendung sind hier nicht wiedergegeben. Mit Ausnahme der eigenen Fragen, der erwarteten Antworten und der Kommentare sind alle Felder als Auswahllisten ausgeführt.
+
+\textbf{Reiter 1, Profil:} Rolle (funktionale Beratung, technische Beratung, Entwicklung, Sonstiges), Berufserfahrung in SAP~HCM, Kenntnis des Systems C4T, eigene Pflege von Customizing oder eigene Entwicklung in C4T, Kenntnis der Testfalldokumentation zu Abwesenheitsanträgen, Nutzung von KI-Assistenten im Arbeitsalltag sowie Datum und Gesamtdauer des Tests.
+
+\textbf{Reiter 2, vorgegebene Fragen:} Die Teilnehmenden kopieren jede Frage unverändert in das Werkzeug.\footnote{Die automatische Fortschrittsanzeige der Anleitung nennt 15 Fragen. Sie stammt aus einer früheren Fassung des Bogens, der Reiter enthält 14 Fragen.}
+\begin{itemize}
+\item[A1] Welche Antragsarten stehen Auszubildenden im aktuellen System zur Verfügung?
+\item[A2] Auf welcher Systemlogik oder Prozessdefinition basiert der Entfall der Genehmigungspflicht für Urlaubsanträge von Mitarbeitenden im Gleitzeitmodell?
+\item[A3] Inwiefern greift die Systemfilterung für die Abwesenheitsart \glqq Krankheit ohne Attest\grqq{} bei Auszubildenden im ersten Lehrjahr? (Eine Evaluierung auf Basis von Customizing und ABAP-Coding).
+\item[A4] Welche technischen Ursachen führen zur Anzeige unterschiedlicher An- und Abwesenheitsarten in verschiedenen Personalbereichen, obgleich eine identische Ausprägung des WEBMO-Merkmals vorliegt?
+\item[B1] Wie ist das allgemeine System-Customizing im untersuchten Modul aufgebaut und welche wesentlichen kundeneigenen Erweiterungen sind systemweit implementiert?
+\item[B2] Wie ist die kundeneigene Erweiterung zur Modifikation von Kalendereinträgen in E-Mails bei Ab- und Anwesenheitsanträgen technisch umgesetzt, und welche exakte Logik liegt ihrer Funktionsweise zugrunde?
+\item[B3] Welche Coding-Anpassungen sind erforderlich, um das Informations-Popup, welches bei der Verschiebung einer Leiterplanstelle in der Transaktion PPOME generiert wird, äquivalent in der Transaktion PP01 zu implementieren?
+\item[C1] Welche SAP Fiori Standard-Applikationen befinden sich aktuell im Einsatz?
+\item[C2] Welche kundeneigenen Fiori-Applikationen sowie Frontend-Erweiterungen werden genutzt?
+\item[C3] Welche Modifikationen und Erweiterungen wurden im spezifischen Kontext der SAP Fiori My Inbox vorgenommen?
+\item[C4] Welche technischen oder konzeptionellen Einschränkungen bedingen die limitierte Filterauswahl in der Fiori-App \glqq HCM Prozesse\grqq?
+\item[C5] Wie erfolgt die Datenbeschaffung für die Felder \glqq Bereich\grqq, \glqq Funktion\grqq{} und \glqq Stellung\grqq{} in der Applikation \glqq Meine Zeitbuchungen\grqq? Inwieweit entsprechen diese dem SAP-Standard und nach welcher Logik werden die zugehörigen Vorschlagswerte generiert?
+\item[D1] Was ist die technische Ursache für den Laufzeitfehler (Kurzdump) \glqq GETWA\_NOT\_ASSIGNED\grqq, der bei der Anlage der Abwesenheit \glqq Krankheit mit Attest\grqq{} via Transaktion PA30 isoliert bei einer spezifischen Personalnummer (25) auftritt?
+\item[E1] Wie stellt sich die aktuelle System- und Architekturübersicht (Gesamtübersicht) des untersuchten SAP-Systems dar?
+\end{itemize}
+Die Bereiche sind A Antrags- und Genehmigungsprozesse, B Systemerweiterungen und Customizing, C SAP Fiori und Frontend, D Fehleranalyse und E Dokumentation und Architektur.
+
+\textbf{Reiter 3, eigene Fragen:} drei bis fünf frei gewählte Fragen. Vor dem Absenden notieren die Teilnehmenden die erwartete Antwort und deren Grundlage. Nach der Antwort gleichen sie diese mit der Erwartung ab (stimmt überein, stimmt teilweise überein, widerspricht mit Angabe, wer richtig liegt, oder keine Erwartung).
+
+\textbf{Bewertung je Antwort (Reiter 2 und 3):} Ergebnis (Antwort erhalten, keine belegte Antwort möglich, Fehlermeldung oder Abbruch, aus Zeitgründen nicht bearbeitet), Korrektheit von 4 (alle Aussagen zutreffend) bis 1 (Kernaussage falsch), Vollständigkeit von 4 (alles Relevante enthalten) bis 1 (Frage im Kern nicht beantwortet), jeweils mit der Angabe 0 für \glqq kann ich nicht beurteilen\grqq. Hinzu kommen die Stützung durch die Belege, die Grundlage des Urteils, die Art eines bemerkten Fehlers, die Nützlichkeit von 4 (direkt im Projekt verwendbar) bis 1 (kein Nutzen) und der geschätzte Aufwand ohne Werkzeug.
+
+\textbf{Reiter 4, Abschluss:} sechs Aussagen auf einer Skala von 1 (stimme überhaupt nicht zu) bis 7 (stimme voll und ganz zu). Die ersten beiden bilden den UMUX-LITE \cite{lewis_umux-lite_2013}:
+\begin{enumerate}
+\item Die Funktionen dieses Werkzeugs erfüllen meine Anforderungen.
+\item Dieses Werkzeug ist einfach zu bedienen.
+\item Die Antworten waren ohne Nacharbeit verständlich.
+\item Die Belege haben mir geholfen, die Antworten zu überprüfen.
+\item Ich würde Antworten des Werkzeugs ohne eigene Nachprüfung weiterverwenden.
+\item Das Werkzeug hat mir gegenüber der manuellen Suche (SPRO, SM30, SE16, SE80) Zeit gespart.
+\end{enumerate}
+Es folgen die Frage nach einem Einsatz im Kundenprojekt (ja, ja unter Bedingungen, nein, weiß nicht) und vier offene Fragen.
+% PRÜFEN: Wortlaut der vier offenen Fragen aus der ausgegebenen Fassung ergänzen (in der Vorlage vom 15.11. nicht enthalten)
+
 \section{Ergänzende Diagramme}
 \label{Anhang_Diagramme}
 

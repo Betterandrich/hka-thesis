@@ -1,0 +1,41 @@
+% Abb. 5.1, Variante A: Aufbau der Evaluation entlang der Prototyp-Stände (NEU 08.12.2026)
+% Editierbar als TikZ; benötigt \usetikzlibrary{arrows.meta,positioning,calc}
+\begin{tikzpicture}[
+  font=\fontsize{8}{9.5}\selectfont,
+  >={Stealth[length=2.2mm]},
+  stand/.style={draw=evBlau, fill=evBlau!10, rounded corners=3pt, align=center, minimum height=1.0cm, line width=0.6pt},
+  teil/.style={draw=evBlau, fill=white, rounded corners=3pt, align=center, minimum height=1.25cm, line width=0.9pt},
+  ergebnis/.style={draw=black!45, fill=black!4, rounded corners=3pt, align=center, minimum height=1.0cm, line width=0.5pt},
+  pfeil/.style={->, draw=black!60, line width=0.6pt},
+  lane/.style={font=\fontsize{7}{8.5}\selectfont\bfseries, text=black!55, anchor=west}
+]
+\definecolor{evBlau}{HTML}{2370CD}
+
+% Spurbeschriftungen
+\node[lane, anchor=east] at (-0.4,3.8) {Prototyp};
+\node[lane, anchor=east] at (-0.4,1.75) {Erhebung};
+\node[lane, anchor=east] at (-0.4,-0.55) {Beitrag};
+
+% Prototyp-Stände
+\node[stand, minimum width=3.6cm, text width=3.4cm] (s1) at (2.6,3.8) {\textbf{Stand vom 16.11.2026}\\ Abschnitt~\ref{sec:impl-abgleich}};
+\node[stand, minimum width=3.6cm, text width=3.4cm] (s2) at (11.6,3.8) {\textbf{Stand vom 30.11.2026}\\ Abschnitt~\ref{sec:impl-weiterentwicklung}};
+\draw[pfeil, draw=evBlau, line width=0.9pt] (s1.east) -- node[above, font=\fontsize{7}{8.5}\selectfont]{Weiterentwicklung} node[below, font=\fontsize{7}{8.5}\selectfont]{16.--30.11.2026} (s2.west);
+
+% Teile der Evaluation
+\node[teil, minimum width=5.2cm, text width=5.0cm] (t2) at (2.6,1.75) {\textbf{Teil 2: Nutzerstudie}\\ 16.--30.11.2026\\ 6 Teilnehmende, 41 Fragen};
+\node[teil, minimum width=3.3cm, text width=3.1cm] (t1) at (9.8,1.75) {\textbf{Teil 1: Technische Läufe}\\ 07.12.2026\\ 21 Testfragen, A--D};
+\node[teil, minimum width=3.3cm, text width=3.1cm] (t3) at (13.4,1.75) {\textbf{Teil 3: Effizienz und Betrieb}\\ Läufe aus Teil 1 und Zusatzläufe};
+\draw[pfeil] (s1.south) -- (t2.north);
+\draw[pfeil] (s2.south) -- ++(0,-0.35) -| (t1.north);
+\draw[pfeil] (s2.south) -- ++(0,-0.35) -| (t3.north);
+\draw[pfeil, dashed] (t2.east) -- node[above, font=\fontsize{7}{8.5}\selectfont, align=center]{Regressions-\\fragen} (t1.west);
+
+% Beiträge
+\node[ergebnis, minimum width=5.2cm, text width=5.0cm] (e2) at (2.6,-0.55) {Wahrgenommener Nutzen und\\ Schwachstellen aus Sicht der Zielgruppe};
+\node[ergebnis, minimum width=3.0cm, draw=evBlau, fill=evBlau!10, line width=0.9pt, text width=3.1cm, minimum width=3.3cm] (e1) at (9.8,-0.55) {\textbf{Stufen TF1 bis TF4}\\ Grad der Beantwortung};
+\node[ergebnis, minimum width=3.3cm, text width=3.1cm] (e3) at (13.4,-0.55) {NFA2, NFA3,\\ NFA4, NFA6};
+\draw[pfeil] (t2.south) -- (e2.north);
+\draw[pfeil] (t1.south) -- (e1.north);
+\draw[pfeil] (t3.south) -- (e3.north);
+
+\end{tikzpicture}
