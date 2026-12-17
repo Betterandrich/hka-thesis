@@ -1,24 +1,21 @@
 \section*{Kurzfassung der Arbeit} \label{Kurzfassung}
-%
-Die Kurzfassung gibt Auskunft über
-\begin{itemize}
-\item die Aufgabenstellung und Zielsetzung der Arbeit,
-\item den technischen Zusammenhang, aus dem die Aufgabenstellung abgeleitet ist und
-\item die wesentlichen Ergebnisse der Arbeit.
-\item Die Kurzfassung ersetzt nicht die Zusammenfassung.
-\end{itemize}
+% ENTWURF (17.12.2026); Zahlen aus Kap. 5 (Bedingung C)
 
+Bei der Übernahme eines gewachsenen SAP-Systems müssen Beratende dessen individuelle Entwicklungen verstehen, also das Customizing und die Eigenentwicklungen, die über den SAP-Standard hinausgehen. Diese Analyse erfolgt bislang weitgehend manuell und erfordert häufig Rückfragen beim Fachbereich. Die vorliegende Arbeit untersucht daher, inwieweit sich die fachliche Bedeutung solcher Entwicklungen durch einen agentenbasierten Ansatz auf Basis eines Large Language Model (LLM) auf natürlichsprachliche Anfragen hin belegbar rekonstruieren lässt.
 
+Der entworfene Ansatz bearbeitet eine Anfrage in vier Verarbeitungsschritten. Er erschließt die einschlägigen Customizing-Tabellen, interpretiert deren Werte fachlich, bindet jede Aussage an die gelesenen Systemdaten und weist Abweichungen vom SAP-Standard aus. Das Sprachmodell greift dazu über das Model Context Protocol (MCP) ausschließlich lesend auf Metadaten, Tabelleninhalte und Quelltexte des Systems zu. Ein Prototyp setzt den Ansatz auf der SAP Business Technology Platform für das Personalwesen um.
 
-	
-%\end{quotation}
+Die Evaluation am System C4T der mmmake GmbH umfasst technische Läufe mit 20 gewerteten Testfragen unter vier Bedingungen, eine Nutzerstudie mit sechs Mitarbeitenden sowie eine Messung von Aufwand und Stabilität. Mit Systemzugriff erfüllte der Prototyp 86,4\,\% der automatisch geprüften fachlichen Kriterien, ohne Systemzugriff 14,8\,\%. Von den Aussagen über das System waren 2,9\,\% unbelegt. Die Grenze des Ansatzes liegt weniger in der Interpretation als in der Erschließung und im Zugriffsweg, da einzelne Erweiterungen über die genutzte Schnittstelle nicht lesbar waren. Gemessen an den vorab festgelegten Kriterien ist die Forschungsfrage weitgehend beantwortet.
 
-\vspace{4cm}
+\vspace{2cm}
 
 \section*{Abstract} \label{Abstract}
+% DRAFT (17.12.2026)
 
+When consultants take over a long-grown SAP system, they need to understand its individual developments, i.e.\ the customizing and custom code that go beyond the SAP standard. This analysis is still largely manual and often requires consulting the business departments. This thesis therefore investigates to what extent the business meaning of such developments can be reconstructed in a verifiable way by an agent-based approach built on a Large Language Model (LLM) in response to natural-language questions.
 
-Summary of the thesis in english language, maximum one page\\
+The proposed approach processes a question in four steps. It identifies the relevant customizing tables, interprets their values in business terms, links every statement to the system data that was read and marks deviations from the SAP standard. To this end, the language model accesses metadata, table contents and source code of the system in read-only mode via the Model Context Protocol (MCP). A prototype implements the approach on the SAP Business Technology Platform for the human resources domain.
 
+The evaluation on the SAP system C4T of mmmake GmbH comprises technical runs with 20 test questions under four conditions, a user study with six employees and a measurement of effort and stability. With system access, the prototype met 86.4\,\% of the automatically checked business criteria, compared to 14.8\,\% without system access. Only 2.9\,\% of the statements about the system were not supported by evidence. The main limitation lies less in the interpretation than in finding the relevant objects and in the access path, as some enhancements could not be read through the interface used. Measured against criteria defined in advance, the research question is largely answered.
 
 \cleardoublepage
