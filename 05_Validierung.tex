@@ -140,8 +140,8 @@ Die Nutzerstudie trägt in unterschiedlichem Maß zu den Teilfragen bei. Für TF
 
 Teil~3 umfasst fünf Messungen. Die ersten beiden werden aus den Läufen von Teil~1 abgeleitet, um den Tokenverbrauch der Evaluation zu begrenzen.
 \begin{enumerate}
-\item \textbf{Aufwand je Antwort:} Eingabetokens (gesamt und nicht zwischengespeichert), Ausgabetokens, Zahl der Modell- und Werkzeugaufrufe sowie die Wandzeit, gemessen an den Läufen der Bedingung~C. Die gemessene Laufzeit wird dem in Teil~2 geschätzten Aufwand ohne Werkzeug gegenübergestellt.
-\item \textbf{Stabilität über wiederholte Läufe:} Erfüllungsquote je Lauf, Überschneidung der gelesenen Tabellen zweier Läufe (Jaccard-Index), Folge der Werkzeugaufrufe und Variationskoeffizient von Tokens und Wandzeit über die drei Läufe je Testfrage unter Bedingung~C.
+\item \textbf{Aufwand je Antwort:} Eingabetokens (gesamt und nicht zwischengespeichert), Ausgabetokens, Zahl der Modell- und Werkzeugaufrufe sowie die Dauer, gemessen an den Läufen der Bedingung~C. Die gemessene Laufzeit wird dem in Teil~2 geschätzten Aufwand ohne Werkzeug gegenübergestellt.
+\item \textbf{Stabilität über wiederholte Läufe:} Erfüllungsquote je Lauf, Überschneidung der gelesenen Tabellen zweier Läufe (Jaccard-Index), Folge der Werkzeugaufrufe und Variationskoeffizient von Tokens und Zeit über die drei Läufe je Testfrage unter Bedingung~C.
 \item \textbf{Obergrenze der Arbeitsschritte (NFA6):} jede Testfrage einmal mit 40 und einmal mit 60 Graph-Schritten. Testfragen, die bei 100 Schritten unter Bedingung~C mindestens einmal abbrachen, laufen zusätzlich zweimal mit 250 Schritten.
 \item \textbf{Austauschbarkeit des Modells (NFA2):} jede Testfrage einmal mit dem neuesten im Orchestration-Dienst verfügbaren Modell einer anderen Modellfamilie, das Werkzeugaufrufe unterstützt.
 \item \textbf{Skalierbarkeit (NFA3):} Suchzeit, Speicherbedarf und Größe des Kontexts für einen synthetischen Suchindex mit 1.000 bis 10.000 Tabellen zu je 20 Feldern.
@@ -233,7 +233,7 @@ Die technischen Läufe aus Teil~1 und Teil~3 erfolgten am 07.12.2026 im SAP Busi
 
 Vor dem ersten Lauf wurden Fragen, Kriterienkatalog, Bedingungen, Laufmatrix und Auswertungsregeln schriftlich festgelegt und versioniert. Alle Läufe nutzen \code{gemini-3.8-flash} mit dem Standardwert des Anbieters für die Temperatur und höchstens 16.000 Ausgabetokens je Modellaufruf. Die in Abschnitt~\ref{subsec:impl-absichern} beschriebene Teilantwort an der Obergrenze blieb abgeschaltet, sodass ein Abbruch als solcher erfasst wird. Als Zweitmodell für NFA2 wurde nach der Regel aus Abschnitt~\ref{subsec:eval-effizienz} \code{claude-4.8-opus} gewählt.
 
-Insgesamt liefen 309 Läufe mit Sprachmodell. Davon entfallen 210 auf die Testfragen unter den vier Bedingungen, 30 auf die Fragen ohne Referenzantwort, sechs auf die Regressionsfragen, 42 auf die Obergrenzen 40 und 60 und 21 auf das Zweitmodell. Sie verbrauchten zusammen 59,8~Mio. Eingabetokens, von denen 13,7~Mio. nicht zwischengespeichert waren, sowie 0,5~Mio. Ausgabetokens. Ihre Wandzeit summierte sich auf 3,2 Stunden. Kein Lauf endete mit einem technischen Fehler.
+Insgesamt liefen 309 Läufe mit Sprachmodell. Davon entfallen 210 auf die Testfragen unter den vier Bedingungen, 30 auf die Fragen ohne Referenzantwort, sechs auf die Regressionsfragen, 42 auf die Obergrenzen 40 und 60 und 21 auf das Zweitmodell. Sie verbrauchten zusammen 59,8~Mio. Eingabetokens, von denen 13,7~Mio. nicht zwischengespeichert waren, sowie 0,5~Mio. Ausgabetokens. Die Gesamtzeit summierte sich auf 3,2 Stunden. Kein Lauf endete mit einem technischen Fehler.
 
 Die Läufe mit 250 Graph-Schritten entfielen nach der vorab festgelegten Regel, da unter Bedingung~C keiner der 63 Läufe bei 100 Schritten abbrach. Ergänzend wurden die sechs Läufe, die unter anderen Bedingungen bei 100 Schritten abbrachen, am 08.12.2026 einmal mit 250 Schritten wiederholt. Diese Zusatzmessung ist explorativ. Die Einordnung der Kriterien nach fachlicher Aussage, Herkunft und Abweichungsbezug sowie der Ausschluss von A4 wurden nach den Läufen anhand des Wortlauts der Kriterien festgelegt, nicht anhand ihrer Ergebnisse. Ebenso wurden zwei Kriterien zu TC3-Q3 und A3 ausgeschlossen, die einen Namensfehler im Erweiterungsinclude voraussetzen. Eine Sichtung des Includes im System ergab, dass es die Regelgruppe unter dem gepflegten Namen abfragt, sodass kein Lauf diese Kriterien erfüllen konnte. Die vorab festgelegte Quote über alle automatisch geprüften Kriterien aller 21 Testfragen betrug unter Bedingung~C 86,5\,\%, ohne die beiden Kriterien 90,4\,\%. Drei fachliche Kriterien prüfen die Abgrenzung der Referenzantwort, etwa dass keine Antragsarten anderer Regelgruppen genannt werden. Sie stehen nicht wörtlich in der Testfalldokumentation, folgen aber unmittelbar aus der dort dokumentierten Referenz.
 
@@ -424,7 +424,7 @@ T06 empfand die technischen Hinweise zu belegten und interpretierten Aussagen al
 
 \textbf{Aufwand je Antwort}
 
-Eine Antwort auf eine Testfrage benötigte unter Bedingung~C im Median 25,5 Sekunden und 99.192 Eingabetokens, von denen 32.758 nicht zwischengespeichert waren (Tabelle~\ref{tab:erg-aufwand}). Ein Lauf umfasste im Median acht Modell- und elf Werkzeugaufrufe. Von der Wandzeit entfielen im Median 20,7 Sekunden auf das Sprachmodell und 5,7 Sekunden auf die Werkzeuge. Die Gruppe TC3 mit den Konsistenzfragen war am aufwendigsten. Die Verteilung ist rechtsschief, da einzelne Läufe bis zu 1,42~Mio. Eingabetokens und 139,8 Sekunden benötigten. Die Fragen ohne Referenzantwort verursachten im Median etwa den doppelten Tokenverbrauch der Testfragen.
+Eine Antwort auf eine Testfrage benötigte unter Bedingung~C im Median 25,5 Sekunden und 99.192 Eingabetokens, von denen 32.758 nicht zwischengespeichert waren (Tabelle~\ref{tab:erg-aufwand}). Ein Lauf umfasste im Median acht Modell- und elf Werkzeugaufrufe. Von der Laufzeit entfielen im Median 20,7 Sekunden auf das Sprachmodell und 5,7 Sekunden auf die Werkzeuge. Die Gruppe TC3 mit den Konsistenzfragen war am aufwendigsten. Die Verteilung ist rechtsschief, da einzelne Läufe bis zu 1,42~Mio. Eingabetokens und 139,8 Sekunden benötigten. Die Fragen ohne Referenzantwort verursachten im Median etwa den doppelten Tokenverbrauch der Testfragen.
 
 \begin{table}[htbp]
 \centering
@@ -433,7 +433,7 @@ Eine Antwort auf eine Testfrage benötigte unter Bedingung~C im Median 25,5 Seku
 \footnotesize
 \begin{tabular}{lrrrrr}
 \toprule
-\textbf{Gruppe} & \textbf{n} & \textbf{Eingabetokens} & \textbf{davon neu} & \textbf{Ausgabe} & \textbf{Wandzeit (s)} \\
+\textbf{Gruppe} & \textbf{n} & \textbf{Eingabetokens} & \textbf{davon neu} & \textbf{Ausgabe} & \textbf{Dauer (s)} \\
 \midrule
 TC1 & 18 & 101.911 (158.648) & 32.758 & 1.408 & 31,2 (43,0) \\
 TC2 & 9 & 50.417 (114.970) & 28.937 & 963 & 20,3 (23,4) \\
@@ -448,11 +448,11 @@ ohne Referenzantwort & 30 & 196.487 (2.142.065) & 50.602 & 1.918 & 36,9 (180,2) 
 \end{tabular}
 \end{table}
 
-Die gemessene Wandzeit von im Median 25,5 Sekunden liegt deutlich unter der niedrigsten Aufwandsklasse, die die Teilnehmenden der Nutzerstudie für eine Recherche ohne Werkzeug angaben. Sie enthält allerdings nicht die Zeit, die das Lesen und Prüfen einer Antwort beansprucht.
+Die gemessene Dauer von im Median 25,5 Sekunden liegt deutlich unter der niedrigsten Aufwandsklasse, die die Teilnehmenden der Nutzerstudie für eine Recherche ohne Werkzeug angaben. Sie enthält allerdings nicht die Zeit, die das Lesen und Prüfen einer Antwort beansprucht.
 
 \textbf{Stabilität über wiederholte Läufe}
 
-Das Ergebnis erwies sich als stabil. Bei 12 der 15 Testfragen mit fachlichen Kriterien war die Erfüllungsquote in allen drei Läufen unter Bedingung~C gleich. Abweichungen zeigten nur TC1-Q3 (0\,\%, 0\,\%, 100\,\%) sowie TC1-Q4 (50\,\%, 100\,\%, 100\,\%) und TC1-Q4b (0\,\%, 100\,\%, 100\,\%). Der Lösungsweg variierte dagegen. Nur bei zwei Fragen stimmte die Folge der Werkzeugaufrufe in zwei von drei Läufen überein. Die gelesenen Tabellen überschnitten sich zwischen zwei Läufen im Median mit einem Jaccard-Index von 0,77.\footnote{Über die 17 Fragen, in denen jeder Lauf mindestens eine Tabelle las, betrug er 0,75. Lesen zwei Läufe keine Tabelle, gilt der Jaccard-Index als 1.} Der Variationskoeffizient der Eingabetokens betrug im Median 0,29, jener der Wandzeit 0,15. Der Agent erreicht dieselbe Antwort also häufig auf unterschiedlichen Wegen.
+Das Ergebnis erwies sich als stabil. Bei 12 der 15 Testfragen mit fachlichen Kriterien war die Erfüllungsquote in allen drei Läufen unter Bedingung~C gleich. Abweichungen zeigten nur TC1-Q3 (0\,\%, 0\,\%, 100\,\%) sowie TC1-Q4 (50\,\%, 100\,\%, 100\,\%) und TC1-Q4b (0\,\%, 100\,\%, 100\,\%). Der Lösungsweg variierte dagegen. Nur bei zwei Fragen stimmte die Folge der Werkzeugaufrufe in zwei von drei Läufen überein. Die gelesenen Tabellen überschnitten sich zwischen zwei Läufen im Median mit einem Jaccard-Index von 0,77.\footnote{Über die 17 Fragen, in denen jeder Lauf mindestens eine Tabelle las, betrug er 0,75. Lesen zwei Läufe keine Tabelle, gilt der Jaccard-Index als 1.} Der Variationskoeffizient der Eingabetokens betrug im Median 0,29, der Dauer bei 0,15. Der Agent erreicht dieselbe Antwort also häufig auf unterschiedlichen Wegen.
 
 \textbf{Obergrenze der Arbeitsschritte (NFA6)}
 
@@ -557,7 +557,7 @@ Eine Abweichung zeigt A3, die in Teil~1 unter B und C keines der fachlichen Krit
 
 \textbf{Nutzen für die Zielgruppe}
 
-Die Nutzerstudie zeigt einen hohen wahrgenommenen Nutzen. Alle fünf Personen, die den Abschluss ausfüllten, stimmten der Aussage zur Zeitersparnis gegenüber der manuellen Suche mit dem Wert~6 oder~7 zu. 38 von 40 Antworten erhielten die höchste Stufe der Nützlichkeit, und niemand lehnte einen Einsatz im Kundenprojekt ab. Der UMUX-LITE-Wert lag im Median bei 91,7. Bei den eigenen Fragen, dem strengsten Maßstab der Studie, widersprach keine Antwort einer vorab notierten Erwartung. In zwei Fällen ging das Werkzeug sogar über das Vorwissen der Teilnehmenden hinaus. Die gemessene Wandzeit von im Median 25,5 Sekunden je Testfrage unterschreitet zudem die niedrigste Aufwandsklasse der Teilnehmenden. Dies spricht dafür, dass der Prototyp die in Abschnitt~\ref{sec:problem-ff} beschriebene Exploration eines unbekannten Systems spürbar erleichtert. Wie bei jeder Studie dieser Größe gilt die Aussage zunächst für die beobachtete Gruppe.
+Die Nutzerstudie zeigt einen hohen wahrgenommenen Nutzen. Alle fünf Personen, die den Abschluss ausfüllten, stimmten der Aussage zur Zeitersparnis gegenüber der manuellen Suche mit dem Wert~6 oder~7 zu. 38 von 40 Antworten erhielten die höchste Stufe der Nützlichkeit, und niemand lehnte einen Einsatz im Kundenprojekt ab. Der UMUX-LITE-Wert lag im Median bei 91,7. Bei den eigenen Fragen, dem strengsten Maßstab der Studie, widersprach keine Antwort einer vorab notierten Erwartung. In zwei Fällen ging das Werkzeug sogar über das Vorwissen der Teilnehmenden hinaus. Die gemessene Zeit von im Median 25,5 Sekunden je Testfrage unterschreitet zudem die niedrigste Aufwandsklasse der Teilnehmenden. Dies spricht dafür, dass der Prototyp die in Abschnitt~\ref{sec:problem-ff} beschriebene Exploration eines unbekannten Systems spürbar erleichtert. Wie bei jeder Studie dieser Größe gilt die Aussage zunächst für die beobachtete Gruppe.
 
 Für die fachliche Richtigkeit tragen vor allem die 20 unabhängig beurteilten Antworten, von denen 19 die Korrektheit~3 oder~4 erhielten. Urteile, die nur auf den Belegen beruhen, zeigen dagegen die wahrgenommene Stimmigkeit von Antwort und Belegen. Ob die Belege den Zustand des Systems vollständig wiedergeben, prüfen sie nicht. Dies betrifft gerade Personen ohne Kenntnis des Systems. T07 bewertete alle Antworten als direkt verwendbar, ohne sie fachlich beurteilen zu können. Ein solches Vertrauen in automatisierte Systeme beschreibt die Literatur als Automation Bias \cite{parasuraman_complacency_2010}. Für den Einsatz folgt daraus, dass die Belege eine Nachprüfung ermöglichen, die Nutzenden sie aber auch wahrnehmen sollten.
 
