@@ -1,21 +1,69 @@
 \chapter{Zusammenfassung und Ausblick}
 \label{ZusammenfassungAusblick}
-% GEÄNDERT: Vorlagentext durch Gerüst ersetzt
+% ENTWURF v2 (17.12.2026): Gerüst durch Text ersetzt; Zahlen aus Kap. 5; Ausblick nach Rückmeldung Marc (17.12.) erweitert, ohne RFC.
+
+Aufbauend auf den Ergebnissen der Evaluation fasst dieses Kapitel zusammen, in welchem Grad die Forschungsfrage beantwortet ist. Abschnitt~\ref{sec:ff-antwort} geht dazu die vier Teilfragen nacheinander durch. Abschnitt~\ref{sec:limitationen} benennt die Limitationen des Ansatzes und seiner Umsetzung, bevor Abschnitt~\ref{sec:ausblick} mögliche Weiterentwicklungen aufzeigt.
 
 \section{Beantwortung der Forschungsfrage}
 \label{sec:ff-antwort}
-% TODO: Teilfragen TF1-TF4 nacheinander "abhaken" (Leitfaden), Grad der Beantwortung aus dem Profil ableiten
+
+Ausgangspunkt der Arbeit war, dass sich die fachliche Bedeutung individueller Entwicklungen in einem fremden SAP-System bislang nur über eine aufwendige manuelle Exploration oder über Rückfragen beim Fachbereich erschließen lässt (Abschnitt~\ref{sec:problem-ff}). Die Arbeit entwickelte dazu einen agentenbasierten Ansatz, der eine natürlichsprachliche Anfrage in vier Verarbeitungsschritten beantwortet und jede Aussage an die gelesenen Systemdaten bindet. Kapitel~\ref{Ansatz} beschreibt den Zielentwurf, Kapitel~\ref{Implementierung} dessen prototypische Umsetzung am System C4T. Untersucht wurde die folgende Forschungsfrage:
+
+\begin{quote}
+\glqq Inwieweit lässt sich die fachliche Bedeutung individueller Entwicklungen eines gewachsenen SAP-Systems durch einen agentenbasierten LLM-Ansatz auf natürlichsprachliche Anfragen hin belegbar rekonstruieren?\grqq
+\end{quote}
+
+Die Evaluation in Kapitel~\ref{Evaluation} bestimmt den Grad der Beantwortung über die vier Teilfragen. Für diese ergibt sich folgendes Bild:
+\begin{itemize}
+	\item \textbf{TF1 Erschließen, teilweise beantwortet:} Der Prototyp las in 66,7\,\% der Läufe alle einschlägigen Tabellen einer Frage. Keiner der drei Einstiege führte für sich genommen zuverlässig zu diesen Tabellen. Erst ihre Kombination und das Verfolgen von Beziehungen zwischen Tabellen durch den Agenten ermöglichten die Erschließung.
+	\item \textbf{TF2 Interpretieren, teilweise beantwortet:} Insgesamt waren 82,6\,\% der geprüften fachlichen Kriterien erfüllt, während das Modell ohne Systemzugriff nur 14,8\,\% der automatisch geprüften Kriterien erreichte. Die Quote liegt damit über der Schwelle von 80\,\%. Da ein Lesefehler in einer Antwort zu einer ungekennzeichneten falschen Aussage führte, erreicht TF2 nach der vorab festgelegten Regel jedoch nicht die höchste Stufe.
+	\item \textbf{TF3 Belegen, beantwortet:} Von den Aussagen über das System waren 2,9\,\% unbelegt, ein Widerspruch bei Schlüsselwerten trat nicht auf. Die unbelegten Aussagen beschreiben fast ausschließlich das Verhalten von Quelltext, den der Prototyp nicht lesen konnte.
+	\item \textbf{TF4 Abweichung ausweisen, teilweise beantwortet:} Der Prototyp erfüllte 75,8\,\% der Kriterien mit Abweichungsbezug. Kundeneigene Objekte erkannte er zuverlässig, wohingegen Logik in nicht lesbaren Erweiterungsincludes verborgen blieb.
+\end{itemize}
+
+Da alle Teilfragen mindestens teilweise und TF3 vollständig beantwortet sind, ist die Forschungsfrage nach der Regel aus Abschnitt~\ref{subsec:eval-ziele} weitgehend beantwortet. Der Ansatz rekonstruiert die fachliche Bedeutung individueller Entwicklungen belegbar, sofern die zugrunde liegenden Objekte gelesen werden. Die Grenze liegt damit weniger in der Interpretation durch das Sprachmodell als in der Erschließung und im Zugriffsweg. Dies zeigt sich daran, dass die Vorgabe der einschlägigen Tabellen den Anteil vollständig erschlossener Läufe um 33,3 Prozentpunkte erhöhte, die Erfüllungsquote für TF2 dagegen nur um 6,2 Prozentpunkte.
+% ZUR DISKUSSION: Der folgende Satz begründet, warum TF2 trotz 82,6 % nur "teilweise" ist. Vor einem Prüfer verteidigbar, da die Regel vorab festgelegt war.
+Die strenge Regel für TF2 ist dabei bewusst gewählt, da gerade eine ungekennzeichnete falsche Aussage das Vertrauen untergräbt, auf das die Belegbarkeit zielt.
+
+Die Nutzerstudie ergänzt dieses Ergebnis um die Sicht der Zielgruppe. Die Teilnehmenden bewerteten 38 von 40 Antworten mit der höchsten Stufe der Nützlichkeit. Eine Antwort benötigte dabei im Median 25,5 Sekunden. Zugleich zeigte die Studie, dass ein Urteil allein anhand der Belege eine nicht gelesene Quelle kaum erkennen kann. Die Belege ermöglichen eine Nachprüfung, sie ersetzen diese jedoch nicht.
 
 \section{Limitationen}
 \label{sec:limitationen}
-% TODO: Limitationen des Ansatzes (Einzelsystem, Korpus nur Customizing-Tabellen, Asymmetrie Standard-/Kundenobjekte, Referenzinhalt des Standards);
-% ggf. hier knapp: bewusst nicht verfolgte Lösungswege (Meeting-Notiz: Abgrenzung "wenn dann erst später")
-% NEU (30.11.2026): Quelltext von Klassenerweiterungs-Includes (=====E) über ADT HTTP nicht lesbar (HTTP 500), betrifft A3 und C3 (Abschnitt subsec:impl-wirkung);
-%   Lösung nur über lesenden RFC-Zugriff (z. B. RPY_PROGRAM_READ) -> Ausblick. Schemakorpus deckt nur HR-Zeitwirtschaft ab (340 Tabellen); modulübergreifende Fragen (Payroll/FI) erfordern Mehrschritt-Erschließung.
+
+Die Grenzen der Evaluation selbst, etwa die Zahl der Testfragen und Teilnehmenden, beschreibt Abschnitt~\ref{subsec:eval-limitationen}. Darüber hinaus unterliegen der Ansatz und seine Umsetzung folgenden Limitationen:
+\begin{itemize}
+	\item \textbf{Zugriffsweg:} Die Erweiterungsincludes kundeneigener Klassen sind über die ADT-Schnittstelle nicht lesbar. Der Prototyp kennzeichnet diese Lücke, kann sie aber nicht schließen. Gerade hier entstanden die meisten unbelegten Aussagen und nicht erfüllten Kriterien.
+	\item \textbf{Prüfung im Prompt statt im Code:} Der Prototyp setzt die inhaltlichen Prüfstufen des Zielentwurfs nicht um. Die Belegbarkeit beruht daher auf der Architektur der Werkzeuge und auf den Arbeitsanweisungen im Prompt, sodass Lesefehler wie jener in den Kennzeichenfeldern breiter Tabellenzeilen unerkannt bleiben.
+	\item \textbf{Fehlender Referenzinhalt des SAP-Standards:} Da der Abgleich mit dem ausgelieferten Referenzinhalt fehlt, erkennt der Prototyp Abweichungen nur an kundeneigenen Objekten. Veränderte Werte in Tabellen, die SAP ausliefert, weist er nicht als Abweichung aus.
+	\item \textbf{Umfang des Schemakorpus:} Der Schemakorpus umfasst 340 Customizing-Tabellen aus fünf Paketen der Zeitwirtschaft und der Personaladministration. Fragen, die in andere Module reichen, kann der Agent nur über den IMG-Einstieg und eine mehrschrittige Erschließung ohne semantischen Einstieg auf Feldebene beantworten.
+	\item \textbf{Bindung an die Plattform:} Betrieb und Modellzugang beruhen auf der SAP BTP und dem Generative AI Hub. Das Sprachmodell ist über diesen Zugang austauschbar, die Anbindung an eine andere Plattform würde jedoch Anpassungen an Orchestrator und Systemzugang erfordern.
+	\item \textbf{Zugriff auf Stammdaten:} Der Zielentwurf schließt das Lesen von Stammdaten aus, der Prototyp setzt dies jedoch nicht technisch durch. Ein Einsatz in Kundensystemen setzt daher eine Beschränkung der Berechtigungen auf Customizing und Metadaten voraus.
+\end{itemize}
 
 \section{Ausblick}
 \label{sec:ausblick}
 
-% VERSCHOBEN aus 1.2 (Entscheidung R5) und GEÄNDERT: von der Ankündigung ("wird ... untersucht") in einen Ausblick umformuliert
-Eine naheliegende Erweiterung besteht darin, den Ansatz von der Abweichung gegenüber dem Herstellerstandard auf den Vergleich zweier ursprünglich gleichartiger Systeminstanzen zu übertragen, um Abweichungen zwischen einem Ausgangs- und einem abgeleiteten System aufzudecken. % NEU: Folgesatz zur Begriffsschärfung (Textbaustein 10.09.2026)
-Ein solcher Vergleich misst allerdings nicht die Abweichung vom Auslieferungszustand, sondern die Veränderung innerhalb einer Systemlandschaft, sodass der in dieser Arbeit verwendete Begriff der Abweichung hierfür zu erweitern wäre.
+Die Ergebnisse dieser Arbeit beziehen sich auf einzelne Fragen an ein einzelnes System. Im Folgenden werden Weiterentwicklungen beschrieben, die von den Limitationen ausgehen und den Ansatz schrittweise auf größere Aufgaben übertragen. Je weiter eine Weiterentwicklung reicht, desto stärker beruht sie auf Annahmen, die in dieser Arbeit nicht geprüft wurden.
+
+\textbf{Absicherung des bestehenden Ansatzes}
+
+Naheliegend ist zunächst, die Prüfstufen des Zielentwurfs im Code umzusetzen. Ein erster Schritt wäre ein Abgleich jedes genannten Feldwerts mit der gelesenen Tabellenzeile, der die beobachteten Lesefehler in Kennzeichenfeldern erkannt hätte. Ergänzend ermöglicht der Abgleich mit dem ausgelieferten Referenzinhalt, auch veränderte Werte in Tabellen der SAP als Abweichung auszuweisen. Für die Evaluation bietet sich eine Wiederholung an weiteren Systemen und mit Personen aus der funktionalen Beratung an, wobei eine Protokollierung je teilnehmender Person sowie eine Nachprüfung ausgewählter Antworten im System die in Abschnitt~\ref{sec:eval-diskussion} beschriebene Lücke zwischen wahrgenommener und tatsächlicher Richtigkeit schließen würden.
+
+\textbf{Vom Einzelfall zum systemweiten Inventar}
+
+Der Prototyp beantwortet einzelne Fragen. Darüber hinaus ließe sich der Ansatz nutzen, um die individuellen Entwicklungen eines Systems vollständig zu erfassen und belegt zu dokumentieren. Werkzeuge wie \code{list_enhancements} und \code{find_customer_usages} inventarisieren Erweiterungen und deren Verwendung bereits deterministisch und bilden dafür einen Ausgangspunkt. Ein solches Inventar könnte zudem Kandidaten für eine Bereinigung ausweisen, etwa Erweiterungen ohne Verwendung oder Customizing-Einträge ohne Bezug. Die Entscheidung über eine Bereinigung verbliebe dabei beim Menschen, da der Ansatz bewusst lesend angelegt ist und eine Analyse ihren Gegenstand nicht verändern darf. Eine systemweite Erfassung unterscheidet sich allerdings in ihrem Aufwand von einer einzelnen Antwort. Bei im Median rund 100.000 Eingabetokens je Testfrage wäre die Erfassung daher nicht als Folge einzelner Anfragen, sondern als gesteuerter Durchlauf zu gestalten, in dem deterministische Werkzeuge den Umfang vorgeben und das Sprachmodell nur die Deutung übernimmt.
+
+\textbf{Grundlage für die Transformation in ein Nachfolgesystem}
+
+Ein belegtes Inventar der individuellen Entwicklungen ist zugleich die Ausgangslage, die Transformationsprojekte nach Abschnitt~\ref{sec:problem-ff} bislang manuell erarbeiten. Es könnte als Eingabe für eine sprachmodellgestützte Überführung in ein Nachfolgesystem dienen, etwa beim Wechsel vom Personalwesen in SAP S/4HANA zu SAP SuccessFactors. Der Ansatz deckt dabei nur die Quellseite ab. Das Zielsystem wird nicht über Customizing-Tabellen eingerichtet, sondern über eigene Konfigurationsobjekte und Programmierschnittstellen, % [BELEG ERFORDERLICH: SAP Help Portal, Konfigurationskonzept SuccessFactors (z. B. Business Rules, Picklists, OData-API)]
+sodass für die Zielseite ein eigener Zugang zu entwerfen wäre. Ob eine belegte Ist-Dokumentation die Qualität einer solchen Überführung verbessert, ist eine Annahme, die gesondert zu untersuchen wäre. % [BELEG ERFORDERLICH: Arbeiten zur LLM-gestützten Migration bzw. Modernisierung von Altsystemen, Kandidaten siehe Thread 17.12.]
+
+Eng damit verbunden ist der Vergleich zweier ursprünglich gleichartiger Systeminstanzen, um Abweichungen zwischen einem Ausgangs- und einem abgeleiteten System aufzudecken. Ein solcher Vergleich misst allerdings nicht die Abweichung vom Auslieferungszustand, sondern die Veränderung innerhalb einer Systemlandschaft, sodass der in dieser Arbeit verwendete Begriff der Abweichung hierfür zu erweitern wäre.
+
+\textbf{Abhängigkeit von einem Anbieter}
+
+Das Wissen über die individuellen Entwicklungen eines Systems liegt in dessen herstellerspezifischen Strukturen und ist ohne Kenntnis dieser Strukturen kaum zugänglich. Dies erhöht die Kosten eines Anbieterwechsels, was die Literatur als Vendor Lock-in beschreibt \cite{opara-martins_critical_2016}. % PRÜFEN: Definition im Paper nachlesen und ggf. paraphrasieren
+Eine belegte und vom System unabhängig lesbare Dokumentation könnte diese Abhängigkeit verringern, da sie das Wissen aus dem System herauslöst. Die Architektur des Prototyps ist dafür in Teilen bereits vorbereitet. Der Orchestrator kommuniziert ausschließlich über das MCP mit den Werkzeugen. Von den 21 Werkzeugen, die das Sprachmodell nutzt, sind acht an ABAP oder das Personalwesen gebunden, während die übrigen allgemeine Zugriffe wie das Lesen von Metadaten, Beziehungen und Tabelleninhalten kapseln. % Einschätzung aus Code-Analyse 17.12. (docs/eval/antworten_kap5_6_2026-12-17.md, Abschn. 6)
+Ein anderes System, auch außerhalb von SAP, müsste dafür im Wesentlichen einen lesbaren Katalog seiner Metadaten und Beziehungen, eine lesende Abfrageschnittstelle für Daten und Konfiguration sowie einen Katalog seiner Konfigurationsobjekte bereitstellen. Diese Einschätzung beruht auf der Struktur des Prototyps und wäre an einem zweiten System zu prüfen. Dieselbe Frage stellt sich für den Prototyp selbst, dessen Betrieb an die Dienste der BTP gebunden ist.
+
+Insgesamt zeigt die Arbeit, dass ein agentenbasierter Ansatz die fachliche Bedeutung individueller Entwicklungen weitgehend belegbar rekonstruieren kann, sofern er die zugrunde liegenden Objekte liest. Die beschriebenen Weiterentwicklungen bauen auf dieser Belegbarkeit auf und übertragen sie vom einzelnen Fall auf ganze Systeme und Systemwechsel.

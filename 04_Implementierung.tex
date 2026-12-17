@@ -203,7 +203,7 @@ Die folgenden Abschnitte tragen die Überschriften der Abschnitte~\ref{subsec:ta
 \textbf{Aufbau des Schemakorpus}
 
 Das Skript \code{build_evs_corpus.py} liest aus dem Objektkatalog (\code{TADIR}) die Tabellen der gewählten Pakete und wendet darauf die Filterregel an (Listing~\ref{lst:filterregel}). Es zählt dabei getrennt, aus welchem Grund eine Tabelle verworfen wird, sodass der Ausschluss je Aufbau nachvollziehbar bleibt.
-% TODO: Paketauswahl und Kennzahlen aus dem Aufbauprotokoll des Korpus evs_abs_l3072 einsetzen (Pakete, TABL-Objekte, nach Filter behaltene Tabellen, Felddokumente); das ZIP enthält das Verzeichnis corpus/ nicht
+Für den evaluierten Korpus \code{evs_abs_l3072} wurden fünf Pakete gewählt, darunter die Pakete der Zeitwirtschaft (\code{PTIM}) und der Personaladministration (\code{PBAS}), die Pakete der Abwesenheitsanträge sowie das kundeneigene Paket der Fiori-Erweiterungen. Sie enthalten 1.452 Tabellen, von denen nach der Filterregel 340 Customizing-Tabellen verblieben. Verworfen wurden 901 Tabellen, die keine transparenten Tabellen sind, und 210 Tabellen mit einer anderen Auslieferungsklasse. % runs/build_l3072.log Z. 1--10 (18.09.2026); Pakete: PAOC_TIM_ABSENCE_REQ_CUST, PAOC_TIM_REQUEST, PTIM, PBAS, ZTEC_XSS_FIO2_ENH; 1 Tabelle fehlte in DD02L
 
 \begin{lstlisting}[float=htbp, firstnumber=59, caption={Filterregel beim Aufbau des Schemakorpus (\texttt{build\_evs\_corpus.py}, Z.~59--69)}, label=lst:filterregel]
 keep, drop = [], {"nicht_transp": 0, "contflag": 0, "fehlt_in_dd02l": 0}
@@ -219,9 +219,10 @@ for n in names:
         keep.append(n)
 \end{lstlisting}
 
-Für jede verbleibende Tabelle liest das Skript Felder (\code{DD03L}), Fremdschlüssel (\code{DD08L}) und Kurztext (\code{DD02T}). Die Beschreibungstexte der Datenelemente (\code{DD04T}) werden zuerst auf Deutsch gelesen und nur bei Fehlen auf Englisch ergänzt. % build_evs_corpus.py Z. 84--124 (Default --language E); adt_server.py Z. 376--384 (Kurztext nur E)
-% PRÜFEN: Mit welcher Sprache wurde evs_abs_l3072 gebaut? Falls --language D, Absatz anpassen. Kap. 3.4.1 (Deutsch primär) und der dortige Kommentar ("Hauptsprache Englisch") widersprechen sich.
-Hinzu kommt die Feldhilfe (\code{DOKTL}) in ihrer höchsten Version, ohne inhaltsleere Abschnittsmarken und auf 600 Zeichen gekürzt. Listing~\ref{lst:dokument} zeigt das daraus gebildete Dokument je Feld. Eingebettet werden nur die beschreibenden Angaben, während Prüftabelle und Namensraum-Kennzeichen als Metadaten daneben stehen.
+Für jede verbleibende Tabelle liest das Skript Felder (\code{DD03L}), Fremdschlüssel (\code{DD08L}) und Kurztext (\code{DD02T}). Die Beschreibungstexte der Datenelemente (\code{DD04T}) werden zuerst auf Englisch gelesen und nur bei Fehlen auf Deutsch ergänzt. Dies weicht von der im Entwurf vorgesehenen Primärsprache Deutsch ab (Abschnitt~\ref{sec:impl-abgleich}). % build_evs_corpus.py Z. 84--124 (Default --language E); adt_server.py Z. 376--384 (Kurztext nur E)
+% GEPRÜFT (17.12.): build_evs_corpus.py Z. 84, 109--119, 274 (Default E, Fallback D); runs/build_l3072.log Z. 358, 710
+Hinzu kommt die Feldhilfe (\code{DOKTL}) in ihrer höchsten Version, ohne inhaltsleere Abschnittsmarken und auf 600 Zeichen gekürzt. Daraus entstanden 2.616 Felddokumente, von denen 2.109 eine Feldhilfe enthalten. % runs/build_l3072.log Z. 702; corpus/evs_abs_l3072_meta.json
+Listing~\ref{lst:dokument} zeigt das daraus gebildete Dokument je Feld. Eingebettet werden nur die beschreibenden Angaben, während Prüftabelle und Namensraum-Kennzeichen als Metadaten daneben stehen.
 
 \begin{lstlisting}[float=htbp, firstnumber=213, caption={Dokumentvorlage eines Felds im Schemakorpus (\texttt{build\_evs\_corpus.py}, Z.~213--223)}, label=lst:dokument]
 for f in meta["fields"]:
@@ -255,7 +256,7 @@ def search_schema(query: str, top_k: int = 10) -> list[dict]:
 \textbf{Einstieg über den IMG und Begriffszuordnung}
 
 Welche IMG-Aktivitäten zum Personalwesen gehören, leitet \code{build_img_index.py} aus dem Schemakorpus ab. Es ermittelt die Softwarekomponenten der Pakete, in denen dessen Tabellen liegen, und schließt Komponenten der Basis aus. Von den Objekten dieser Pakete führt der Weg über Pflegeobjekte (\code{OBJS}) und Customizing-Aktivitäten (\code{CUS_ACTOBJ}) zu den IMG-Aktivitäten (\code{CUS_IMGACH}) und ihren Texten (\code{CUS_IMGACT}). Jede Aktivität bildet ein Dokument aus Titel, Pflegeobjekten, Tabellen und Dokumentation.
-% TODO: Kennzahlen des IMG-Index img_hr aus dem Aufbauprotokoll einsetzen (Softwarekomponenten, Pakete, IMG-Aktivitäten, davon mit deutschem Text, Dokumente)
+Für die Pakete des Schemakorpus ergab sich die Softwarekomponente \code{S4HCMRXX} des Personalwesens, deren 715 Pakete in den Index eingingen. Der Index \code{img_hr} umfasst damit 18.529 IMG-Aktivitäten, von denen 9.561 einen deutschen Titel besitzen. Er reicht folglich über den Schemakorpus hinaus und deckt auch Bereiche wie die Abrechnung ab. % corpus/img_cache/dlvunits.json, packages_S4HCMRXX.json, imgach_S4HCMRXX.json (18.589, davon 60 ohne Titel verworfen), corpus/img_hr_meta.json; HOME (ZTEC_XSS_FIO2_ENH) im finalen Lauf nicht enthalten
 Bei der Suche fasst \code{find_img_activity} gleichlautende Aktivitäten verschiedener Länderversionen zu einem Treffer zusammen und wertet Aktivitäten ohne deutschen Titel leicht ab. % adt_server.py Z. 722--762
 
 Die Begriffszuordnung \code{lookup_term} gleicht einen Fachbegriff mit den deutschen Feldbezeichnern und Beschreibungstexten in \code{DD04T} ab. Abweichend vom Entwurf prüft sie neben dem Begriff selbst Varianten ohne übliche Endungen der Mehrzahl, sodass \glqq Regelgruppen\grqq{} den Bezeichner \glqq Regelgruppe\grqq{} findet. % adt_server.py Z. 814--821
