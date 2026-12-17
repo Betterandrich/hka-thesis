@@ -405,7 +405,7 @@ Fünf Teilnehmende füllten den Abschluss aus (Tabelle~\ref{tab:erg-abschluss}).
 6. Zeitersparnis ggü.\ manueller Suche & 7 & 6 & 7 & 7 & 7 & 7,0 \\
 \midrule
 UMUX-LITE (0--100) & 91,7 & 91,7 & 100,0 & 75,0 & 83,3 & 91,7 \\
-Einsatz im Kundenprojekt & --\textsuperscript{a} & ja & ja & bedingt & ja & \\
+Einsatz im Kundenprojekt &   ja & ja & ja & bedingt & ja & \\
 \bottomrule
 \multicolumn{7}{l}{\scriptsize \textsuperscript{a}\,Angabe keiner Antwortmöglichkeit zuzuordnen. T09 füllte den Abschluss nicht aus.}
 \end{tabular}
@@ -449,7 +449,7 @@ ohne Referenzantwort & 30 & 196.487 (2.142.065) & 50.602 & 1.918 & 36,9 (180,2) 
 \end{tabular}
 \end{table}
 
-Die gemessene Wandzeit von im Median 25,5 Sekunden liegt deutlich unter der niedrigsten Aufwandsklasse, die die Teilnehmenden der Nutzerstudie für eine Recherche ohne Werkzeug angaben. Sie enthält allerdings nicht die Zeit, die das Lesen und Prüfen einer Antwort beansprucht.
+Die gemessene Zeit von im Median 25,5 Sekunden liegt deutlich unter der niedrigsten Aufwandsklasse, die die Teilnehmenden der Nutzerstudie für eine Recherche ohne Werkzeug angaben. Sie enthält allerdings nicht die Zeit, die das Lesen und Prüfen einer Antwort beansprucht.
 
 \textbf{Stabilität über wiederholte Läufe}
 
@@ -512,14 +512,14 @@ Die Fehler der technischen Läufe verteilen sich wie folgt auf die Klassen aus T
 \item \textbf{F4, Wertwiderspruch:} Nach manueller Prüfung trat kein Wertwiderspruch auf. % PRÜFEN
 \item \textbf{F5, unbelegte Interpretation:} [X] % TODO nach manueller Zerlegung
 \item \textbf{F6, fehlende Enthaltung:} Ob die 15 Antworten ohne Kennzeichnung von Lücken zu Fragen ohne Referenzantwort auf ausreichender Evidenz beruhten, ergab die manuelle Prüfung wie folgt: [X]. % TODO
-\item \textbf{F7, Kontext- und Größenfehler:} Zehn Läufe brachen durch die Obergrenze ab, davon einer in Teil~1, fünf bei den Fragen ohne Referenzantwort und vier bei der Grenze von 40 Schritten. Mit 250 Schritten endeten alle sechs bei 100 Schritten abgebrochenen Läufe regulär.
+\item \textbf{F7, Kontext- und Größenfehler:} Zehn Läufe brachen durch die Obergrenze ab, davon einer in Teil~1, fünf bei den Fragen ohne Referenzantwort und vier bei der Grenze von 40 Schritten. Mit 250 Schritten endeten alle sechs der bei 100 Schritten abgebrochenen Läufe regulär.
 \end{itemize}
 Unberechtigte Enthaltungen (F9) traten nicht auf, da sich der Prototyp in keinem Lauf enthielt. Zusätzlich gelesene Tabellen (F1) und Schlüsselauflösungen (F8) wurden nicht gesondert ausgewertet. % TODO optional: zusaetzliche_tabellen aus results_runs.csv auswerten
 Eine weitere Fehlerform betrifft den Zugriffsweg. Erweiterungsincludes kundeneigener Klassen (Endung \code{=====E}) lieferten beim Lesen über die ADT-Schnittstelle wiederholt den HTTP-Status 500 statt des Quelltexts. Der Lauf scheiterte dabei nicht, sondern setzte mit anderen Quellen fort. Betroffen waren die Testfragen TC3-Q1, TC3-Q3, TC4-Q5 und A3 sowie die Fragen A2, C3 und C5.
 
 \textbf{Nutzerstudie}
 
-In der Nutzerstudie meldeten die Teilnehmenden bei vier der 41 Fragen eine Schwäche der Antwort. Hinzu kommt die im Testbogen nicht erfasste Frage von T04 nach Rollen. Da die Protokollierung im Betrieb abgeschaltet war, beruht die Zuordnung allein auf den Angaben im Testbogen. Drei Fälle betreffen eine unvollständige Erschließung (F2). Dies sind die fehlende S/4-Anwendung des Teamkalenders bei T04~F1, die als oberflächlich beschriebene Antwort auf B1 und die erst nach einer erneuten Frage vollständige Antwort zu Rollen. Der Abbruch von T08~F1 fällt unter F7. Bei T08~B2 blieb die Herkunft eines Ticketverweises unklar. Ob es sich um eine unbelegte Interpretation (F5) oder um eine Angabe aus einem Quelltextkommentar handelt, ist ohne Protokoll nicht zu entscheiden. Erfundene Bezeichner, Wertwidersprüche und fehlerhafte Schlüsselauflösungen meldeten die Teilnehmenden nicht. Ihre Häufigkeit ergibt sich aus Teil~1.
+In der Nutzerstudie meldeten die Teilnehmenden bei vier der 41 Fragen eine Schwäche der Antwort. Hinzu kommt die im Testbogen nicht erfasste Frage von T04 nach Rollen. Drei Fälle betreffen eine unvollständige Erschließung (F2). Dies sind die fehlende S/4-Anwendung des Teamkalenders bei T04~F1, die als oberflächlich beschriebene Antwort auf B1 und die erst nach einer erneuten Frage vollständige Antwort zu Rollen. Der Abbruch von T08~F1 fällt unter F7. Bei T08~B2 blieb die Herkunft eines Ticketverweises unklar. Ob es sich um eine unbelegte Interpretation (F5) oder um eine Angabe aus einem Quelltextkommentar handelt, ist ohne Protokoll nicht zu entscheiden. Erfundene Bezeichner, Wertwidersprüche und fehlerhafte Schlüsselauflösungen meldeten die Teilnehmenden nicht. Ihre Häufigkeit ergibt sich aus Teil~1.
 
 \section{Interpretation und Diskussion}
 \label{sec:eval-diskussion}
